@@ -502,6 +502,51 @@
         },
         "catalyticFullAt": 10
       }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_starch_acid",
+        "labelKey": "vce_stage_balance_starch_acid",
+        "kind": "topup",
+        "conversion": false,
+        "requiresAny": [
+          "starch"
+        ],
+        "substrate": {
+          "liquid": "water",
+          "locations": [
+            "target"
+          ]
+        },
+        "additionalSubstrates": [
+          {
+            "liquid": "starch",
+            "locations": [
+              "target"
+            ]
+          },
+          {
+            "liquid": "sugar",
+            "locations": [
+              "target"
+            ]
+          },
+          {
+            "liquid": "plant_matter",
+            "locations": [
+              "target"
+            ]
+          }
+        ],
+        "catalytic": {
+          "liquid": "acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "catalyticFullAt": 0.0075
+      }
     }
   ]
 }

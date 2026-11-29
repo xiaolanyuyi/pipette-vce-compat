@@ -24,3 +24,4 @@ vce_stage_balance_neutralize_nitric,补碱到与硝酸 1:1（中和）
 vce_stage_balance_neutralize_acetic,补碱到与乙酸 1:1（中和）
 vce_stage_balance_lantern,补酒精到辣椒素的 4 倍（辣酯）
 vce_stage_balance_reductant,补还原剂到溶解钚的 10 倍
+vce_stage_balance_starch_acid,糖化加酸·淀粉水解配平

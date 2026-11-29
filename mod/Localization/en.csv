@@ -24,3 +24,4 @@ vce_stage_balance_neutralize_nitric,Top up base to 1:1 with the nitric acid
 vce_stage_balance_neutralize_acetic,Top up base to 1:1 with the acetic acid
 vce_stage_balance_lantern,Top up alcohol to 4x the capsaicin
 vce_stage_balance_reductant,Top up reducing agent to 10x the dissolved plutonium
+vce_stage_balance_starch_acid,Starch hydrolysis - acid balancing

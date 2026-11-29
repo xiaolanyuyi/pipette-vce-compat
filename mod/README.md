@@ -13,7 +13,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.0.1**　游戏版本：**1.0.0.16�
 
 原版化学扩展（VCE）的配方都要求**固定化学计量比**（1:1、1:3、1:4、10:1、1:10…）。手动量体积很容易加多或加少：
 酸加多了梦毒不生成、硅胶加少了污染物除不干净、还原剂加多了浪费。
-本补丁给自动移液枪（超级移液枪）补 18 条**配平规则**：
+本补丁给自动移液枪（超级移液枪）补 19 条**配平规则**：
 
 > **吸满试剂 → 拖到目标容器一次 = 自动补到配方要求的比例；已经配平了就不动作（不会过量）。**
 
@@ -33,7 +33,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.0.1**　游戏版本：**1.0.0.16�
 | 水玻璃·玻璃固化配平 | `vce_water_glass` | 水玻璃 = （废燃料+溶解钚+裂变产物）×1（固化 1:1） |
 | 乙酸乙酯·钚萃取配平 | `ia_ethyl_acetate` | 乙酸乙酯 = 裂变产物 ×2（钚萃取 1:2） |
 
-## B. 给内置模式追加的 11 条配平阶段
+## B. 给内置模式追加的 12 条配平阶段
 
 | 内置模式（枪内） | 目标里要有 | 配平到 |
 |---|---|---|
@@ -43,6 +43,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.0.1**　游戏版本：**1.0.0.16�
 | 酸 | 甲苯 + 硝酸 | 原版酸 ≈ 混液总量 ×10%（硝化催化，需已有硝酸） |
 | 酸 | 酒精 + 乙酸 | 原版酸 ≈ 混液总量 ×1%（酯化催化，需已有乙酸） |
 | 酸 | 开盖核废料桶的废燃料 | 原版酸 = 废燃料 ×1（溶解） |
+| 酸 | 含淀粉的溶液（糖化） | 原版酸 ≈ (水+淀粉+糖+植物碎屑) ×0.75%（淀粉水解要求 ≥总量0.5%，同时低于酵母安全线 1%） |
 | 碱 | `vce_quartz` 石英 | 碱 = 石英 ×1（制水玻璃 1:1） |
 | 碱 | `vce_nitric_acid` 硝酸 | 碱 = 硝酸 ×1（中和 1:1） |
 | 碱 | `ia_acetic_acid` 乙酸（无原版酸/硝酸时） | 碱 = 乙酸 ×1（中和 1:1） |
@@ -68,7 +69,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.0.1**　游戏版本：**1.0.0.16�
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。
 3. 进入游戏（读档或新游戏）后，日志应出现：
    - `[pipette-vce-compat] hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
-   - `pipette rules loaded: 18`（内置 11 + 本补丁 7 个模式）
+   - `pipette rules loaded: 19`（内置 12 + 本补丁 7 个模式）
    - 11 行 `pipette patch applied mode=...`
 4. 如果**整局游戏都没有** `hooked ...` 这一行，说明桶守卫没装上（配平规则不受影响），请把日志发出来；
    出现 `pipette patch skipped / rejected` 或 `hydra formula stage failed` 也请一并发出来。
@@ -136,7 +137,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.0.1**　游戏版本：**1.0.0.16�
 
 ## English (short)
 
-Ratio-balancing build for Pen's auto-pipette: 18 topup rules that add exactly the missing reagent to reach
+Ratio-balancing build for Pen's auto-pipette: 19 topup rules that add exactly the missing reagent to reach
 Vanilla Chemistry Expansion's stoichiometry (quicklime:contaminant 1:1, silica:contaminant 1:4, quartz:base 1:1,
 water glass:acid 1:1, toluene:nitric 1:3, alcohol:acetic 1:1, alkaloid:acid 10:1, capsaicin:alcohol 1:4,
 dissolved plutonium:reductant 1:10, fission products:ethyl acetate 1:2, radioactive:water glass 1:1,

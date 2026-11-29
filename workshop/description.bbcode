@@ -9,7 +9,7 @@
 本模组的清单里已经声明这两个前置，游戏会在启用时检查；但 Steam 不会自动替你订阅，请先手动订阅它们。
 
 [h2]—— 这个补丁做什么 ——[/h2]
-[h3]1. 一键配平（18 条规则）[/h3]
+[h3]1. 一键配平（19 条规则）[/h3]
 把移液枪吸满对应试剂后拖到目标容器一次，就会自动把试剂补到配方要求的比例；[b]已经配平就不动作、不会过量[/b]，反应本身仍由原版化学扩展按它自己的每秒/过夜结算进行，不是跳过它的化学。
 [list]
 [*]生石灰 → 苛化提纯碱（污染物 1:1）
@@ -20,6 +20,7 @@
 [*]水玻璃 → 放射性液体玻璃固化（1:1）
 [*]乙酸乙酯 → 钚萃取（裂变产物 1:2）
 [*]原版酸 → 梦毒 / 硝化 / 酯化的催化酸比例、快克因成盐（生物碱 10:1）、析出硅胶、核废料溶解
+[*]原版酸 → 含淀粉溶液糖化（酸 ≈ (水+淀粉+糖+植物碎屑) ×0.75%，淀粉水解要求 ≥总量 0.5%）
 [*]原版碱 → 制水玻璃、中和硝酸 / 乙酸
 [*]酒精 → 辣椒素辣酯（辣椒素 1:4）
 [*]还原剂 → 溶解钚（1:10）
@@ -55,7 +56,8 @@
 [b]Unofficial compatibility patch: Pen's Pipette × Vanilla Chemistry Expansion[/b]
 
 [list]
-[*][b]One-drag ratio balancing (18 rules)[/b]: fill the auto-pipette with a reagent and drag it onto the target once; it tops the reagent up to the recipe's stoichiometric ratio and does nothing when already balanced. The reaction itself is still done by Vanilla Chemistry Expansion's own per-second/night tick.
+[*][b]One-drag ratio balancing (19 rules)[/b]: fill the auto-pipette with a reagent and drag it onto the target once; it tops the reagent up to the recipe's stoichiometric ratio and does nothing when already balanced. The reaction itself is still done by Vanilla Chemistry Expansion's own per-second/night tick.
+[*][b]Starch hydrolysis[/b]: acid is topped up to about 0.75% of (water+starch+sugar+plant matter) when starch is present, satisfying VCE's ≥0.5% requirement.
 [*][b]Nuclear barrel guard[/b]: radioactive liquids can no longer be sucked out of an opened nuclear waste barrel with the pipette; pouring reagents in still works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
 [*]Game 1.0.0.16; Pipette 1.1.5; Vanilla Chem Ext 1.11.1. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
