@@ -72,8 +72,8 @@ static class Program
         bool keepPrivate = args.Any(a => a == "--private");
         string preview = Path.Combine(AppContext.BaseDirectory, "preview.png");
         string content = DEFAULT_CONTENT;
-        string title = DEFAULT_TITLE;
-        string desc = DEFAULT_DESC;
+        string title = null;
+        string desc = null;
         string changenote = "v2.0.1 add tags and preview";
         var tags = new List<string> { "Mod", "Gameplay", "Simplified Chinese" };
 
@@ -87,6 +87,7 @@ static class Program
             else if (a.StartsWith("title=", StringComparison.OrdinalIgnoreCase)) title = a.Substring(6);
             else if (a.StartsWith("description=", StringComparison.OrdinalIgnoreCase)) desc = a.Substring(12);
             else if (a.StartsWith("changenote=", StringComparison.OrdinalIgnoreCase)) changenote = a.Substring(11);
+            else if (a.StartsWith("description-file=", StringComparison.OrdinalIgnoreCase)) desc = File.ReadAllText(a.Substring("description-file=".Length));
             else if (!a.StartsWith("--") && File.Exists(a)) preview = Path.GetFullPath(a);
         }
 
@@ -212,8 +213,16 @@ static class Program
             else
                 Console.WriteLine("SetItemContent = " + SteamAPI_ISteamUGC_SetItemContent(_ugc, handle, content));
 
-            Console.WriteLine("SetItemTitle = " + SteamAPI_ISteamUGC_SetItemTitle(_ugc, handle, title));
-            Console.WriteLine("SetItemDescription = " + SteamAPI_ISteamUGC_SetItemDescription(_ugc, handle, desc));
+            if (doCreate && string.IsNullOrEmpty(title)) title = DEFAULT_TITLE;
+            if (doCreate && string.IsNullOrEmpty(desc)) desc = DEFAULT_DESC;
+            if (!string.IsNullOrEmpty(title))
+                Console.WriteLine("SetItemTitle = " + SteamAPI_ISteamUGC_SetItemTitle(_ugc, handle, title));
+            else
+                Console.WriteLine("SetItemTitle = skipped (keeps existing)");
+            if (!string.IsNullOrEmpty(desc))
+                Console.WriteLine("SetItemDescription = " + SteamAPI_ISteamUGC_SetItemDescription(_ugc, handle, desc));
+            else
+                Console.WriteLine("SetItemDescription = skipped (keeps existing)");
             if (!noPreview)
                 Console.WriteLine("SetItemPreview = " + SteamAPI_ISteamUGC_SetItemPreview(_ugc, handle, preview));
             Console.WriteLine("SetItemTags = " + SetTags(handle, tags.ToArray()));

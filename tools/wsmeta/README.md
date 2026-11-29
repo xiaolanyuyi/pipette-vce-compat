@@ -22,6 +22,7 @@ steamcmd 不支持 Workshop 的 **tags**，网页也不给改**封面预览图**
 .\WsMeta.exe --no-preview                      # 不碰封面（quota 不够时可以先设标签）
 .\WsMeta.exe item=3846692642                   # 指定物品 id
 .\WsMeta.exe preview=preview.jpg tags="Mod,Gameplay" # 自定义封面/标签
+.\WsMeta.exe "description-file=..\..\repo\workshop\description.bbcode"  # 从文件设置描述（BBCode/多行）
 
 # 诊断与清理
 .\WsMeta.exe --cloud-info                      # 查 Steam Cloud 配额 + 云端文件
@@ -29,6 +30,9 @@ steamcmd 不支持 Workshop 的 **tags**，网页也不给改**封面预览图**
 .\WsMeta.exe --create                          # 新建物品（本工具会自动取回新 id 需要看 Steam 日志）
 .\WsMeta.exe delete-item=3846687425            # 删除物品
 ```
+
+> 说明：更新模式下**只设置你显式传入的字段**（title / description / preview / tags / visibility / content），
+> 未传入的保持原样，避免误覆盖工坊页面上已经填好的描述。
 
 ## 重要：Steam Cloud 配额
 
