@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
 
 namespace PipetteVceCompat
@@ -20,11 +21,12 @@ namespace PipetteVceCompat
     ///   - the built-in blend_dream_cap_extract rule now shares our dream_cap_extract main liquid
     ///     with a higher priority (70 vs 65), so it wins the 100% tie.
     ///
-    /// DetectPostfix fixes this without touching the built-in modes: a built-in result is kept
-    /// while it still satisfies its own minShare, otherwise the best pipette_vce_compat rule wins
-    /// (largest share, priority on ties). The dream-extract 1:1 rule is additionally added as a
-    /// stage to the built-in blend modes (see PipetteReactions.json), so the new euphoria blend
-    /// feature keeps working.
+    /// DetectPostfix fixes this without touching the other built-in modes: a built-in result is
+    /// kept while it still satisfies its own minShare, otherwise the best pipette_vce_compat rule
+    /// wins (largest share, priority on ties). The blend_* modes are the one exception: their
+    /// target checks in PipetteTransfer.HydraTarget reject a wet extract mixture as "already
+    /// lethal", so the dream-extract balancing rule takes over from blend_dream_cap_extract (the
+    /// nightmare/fanta blend variants are untouched).
     ///
     /// TryBindPrefix keeps the opened nuclear waste barrel from becoming a hydra source: with the
     /// binding flow the barrel contents would be pumped into another container without ever going
@@ -43,6 +45,8 @@ namespace PipetteVceCompat
         }
 
         private static Type _rulesType;
+        private static PropertyInfo _rulesProperty;
+        private static Dictionary<string, MemberInfo> _members;
         private static List<RuleInfo> _rules;
         private static int _rulesCount = -1;
 
@@ -207,6 +211,9 @@ namespace PipetteVceCompat
         {
             if (_rulesType == null)
             {
+                // FindType goes through ModReflect (Pen_mod_pipette is a declared prerequisite).
+                // Fall back to a plain type lookup so a trust-policy change cannot silently
+                // disable the detection layer.
                 try
                 {
                     _rulesType = ModReflect.FindType("PenPipette.PipetteRules");
@@ -217,6 +224,24 @@ namespace PipetteVceCompat
                 }
                 if (_rulesType == null)
                 {
+                    try
+                    {
+                        _rulesType = Type.GetType("PenPipette.PipetteRules, Pen_mod_pipette");
+                    }
+                    catch
+                    {
+                        _rulesType = null;
+                    }
+                }
+                if (_rulesType == null)
+                {
+                    return null;
+                }
+                _rulesProperty = _rulesType.GetProperty("Rules",
+                    BindingFlags.Public | BindingFlags.Static);
+                if (_rulesProperty == null)
+                {
+                    _rulesType = null;
                     return null;
                 }
             }
@@ -224,7 +249,7 @@ namespace PipetteVceCompat
             object raw;
             try
             {
-                raw = ModReflect.GetStatic(_rulesType, "Rules");
+                raw = _rulesProperty.GetValue(null, null);
             }
             catch
             {
@@ -253,12 +278,12 @@ namespace PipetteVceCompat
                 {
                     list.Add(new RuleInfo
                     {
-                        Id = ModReflect.Get<string>(rule, "Id"),
-                        MainLiquid = ModReflect.Get<string>(rule, "MainLiquid"),
-                        MinShare = ModReflect.Get<double>(rule, "MinShare"),
-                        Priority = ModReflect.Get<int>(rule, "Priority"),
-                        Mode = ModReflect.Get<int>(rule, "Mode"),
-                        Ours = string.Equals(ModReflect.Get<string>(rule, "SourceModId"),
+                        Id = Read<string>(rule, "Id"),
+                        MainLiquid = Read<string>(rule, "MainLiquid"),
+                        MinShare = Read<double>(rule, "MinShare"),
+                        Priority = Read<int>(rule, "Priority"),
+                        Mode = Read<int>(rule, "Mode"),
+                        Ours = string.Equals(Read<string>(rule, "SourceModId"),
                             CompatMod.ModId, StringComparison.Ordinal)
                     });
                 }
@@ -270,6 +295,32 @@ namespace PipetteVceCompat
             _rules = list;
             _rulesCount = count;
             return list;
+        }
+
+        private static T Read<T>(object rule, string member)
+        {
+            if (_members == null)
+            {
+                _members = new Dictionary<string, MemberInfo>(StringComparer.Ordinal);
+            }
+            MemberInfo info;
+            if (!_members.TryGetValue(member, out info))
+            {
+                const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+                info = (MemberInfo)_rulesType.GetProperty(member, flags)
+                       ?? (MemberInfo)_rulesType.GetField(member, flags);
+                if (info == null)
+                {
+                    throw new MissingMemberException(_rulesType.FullName, member);
+                }
+                _members[member] = info;
+            }
+            var property = info as PropertyInfo;
+            if (property != null)
+            {
+                return (T)property.GetValue(rule, null);
+            }
+            return (T)((FieldInfo)info).GetValue(rule);
         }
     }
 }
