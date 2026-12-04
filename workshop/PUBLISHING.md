@@ -38,6 +38,25 @@
 
 ## 3. 上传
 
+> **2026-12-04 实测更省事的方式**：用仓库自带的 `tools/wsmeta`（Steamworks SDK，走正在运行的 Steam 客户端会话，
+> **不需要输入密码/Steam Guard**）一次完成「内容 + 标题/描述 + 封面 + 标签 + 可见性 + changenote」：
+>
+> ```powershell
+> cd E:\01TestProject\ProbablyStolen-PipetteVceCompat\tools\wsmeta\dist
+> .\WsMeta.exe item=3846674523 `
+>   "content=E:\01TestProject\ProbablyStolen-PipetteVceCompat\repo\mod" `
+>   "preview=E:\01TestProject\ProbablyStolen-PipetteVceCompat\repo\mod\preview.png" `
+>   "description-file=E:\01TestProject\ProbablyStolen-PipetteVceCompat\repo\workshop\description.bbcode" `
+>   "tags=Mod,Gameplay,Simplified Chinese" `
+>   "changenote=<本次更新说明>"
+> ```
+>
+> 输出 `SetItemContent = True` / `SetItemDescription = True` / `SubmitItemUpdate call = ...` 即提交成功；
+> 用下面的 Steam API 查询 `time_updated`、`file_size`、`description` 可核对是否生效。
+> 前提：Steam 客户端正在运行并登录着物品作者账号；`dist\steam_appid.txt` 与 `steam_api64.dll` 必须在 exe 旁边。
+>
+> 下面的 steamcmd 方式仍可用（需要账号密码），保留作备选。
+
 ```powershell
 steamcmd +login <你的Steam账号> +workshop_build_item "E:\01TestProject\ProbablyStolen-PipetteVceCompat\repo\workshop\pipette_vce_compat.vdf" +quit
 ```
