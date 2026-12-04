@@ -58,6 +58,15 @@ namespace PipetteVceCompat
                 {
                     return;
                 }
+                // Pen_mod_pipette 1.2.1: the super pipette is a router - it stays empty while the
+                // reagent sits in a bound source container, and clicking the barrel is a legal
+                // pour INTO it (dissolve / reduce / extract / vitrify). Snapshotting here would
+                // put the freshly added acid/reagents back and make them vanish from the source.
+                // The barrel-as-source direction is refused in PipetteBinding.TryBind instead.
+                if (IsHydra(pipette))
+                {
+                    return;
+                }
                 var liquids = Liquid.Liquids;
                 var state = new State { pipette = pipette, barrel = target };
                 for (var i = 0; i < liquids.Count; i++)
@@ -164,6 +173,41 @@ namespace PipetteVceCompat
             {
                 state.Enable().SetInt(value);
             }, skipValidate: true);
+        }
+
+        /// <summary>True for Pen_mod_pipette's super pipette (the 1.2.1 binding/router pipette).</summary>
+        private static bool IsHydra(GameItem pipette)
+        {
+            if (pipette == null)
+            {
+                return false;
+            }
+            try
+            {
+                if (_hydraModeType == null)
+                {
+                    _hydraModeType = ModReflect.FindType("PenPipette.HydraMode");
+                }
+                if (_hydraModeType != null)
+                {
+                    var result = ModReflect.CallStatic(_hydraModeType, "IsHydra", pipette);
+                    if (result is bool)
+                    {
+                        return (bool)result;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            try
+            {
+                return string.Equals(pipette.identifier, "Pen_mod_pipette.superpipette", StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         internal static bool IsOpenedBarrel(GameItem item)

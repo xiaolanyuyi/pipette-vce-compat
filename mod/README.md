@@ -1,6 +1,6 @@
 # 移液枪 × 原版化学扩展 兼容补丁（一键配平版）
 
-MOD ID：`pipette_vce_compat`　版本：**2.1.1**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
+MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
 适配：**Pen的移液枪 1.2.1**（绑定式操作）+ **原版化学扩展 1.11.1**（2026-12-03 构建）
 
 安装/卸载只需增删本文件夹（已放在 `Probably Stolen\\Mods\\pipette_vce_compat\\`）。
@@ -43,7 +43,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.1**　游戏版本：**1.0.0.16�
 | 内置模式（绑定的源容器） | 目标里要有 | 配平到 |
 |---|---|---|
 | 酸 | 梦帽+梦魇萃取液 | 原版酸 ≈ 萃取液总量 ×2.5%（梦毒要求 0.5–5%） |
-| 酸 | `vce_alkaloid` 生物碱 | 原版酸 = 生物碱 ×10%（快克因成盐 10:1；含水 >1% 时不动作） |
+| 酸 | `vce_alkaloid` 生物碱 | 原版酸 = 生物碱 ×10%（快克因成盐 10:1；含水多也会先加酸，烧干到 ≤1% 后成盐） |
 | 酸 | `vce_water_glass` 水玻璃 | 原版酸 = 水玻璃 ×1（析出硅胶 1:1） |
 | 酸 | 甲苯 + 硝酸 | 原版酸 ≈ 混液总量 ×10%（硝化催化，需已有硝酸） |
 | 酸 | 酒精 + 乙酸 | 原版酸 ≈ 混液总量 ×1%（酯化催化，需已有乙酸） |
@@ -69,7 +69,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.1**　游戏版本：**1.0.0.16�
 ## 启用步骤与日志
 
 1. 启用 `Pen的移液枪`、`原版化学扩展`、本补丁（本补丁声明了这两个前置）。
-2. 启动游戏时日志会先出现 `[pipette-vce-compat] init pipette_vce_compat v2.1.1` 和
+2. 启动游戏时日志会先出现 `[pipette-vce-compat] init pipette_vce_compat v2.1.2` 和
    `enabled (guard will hook after the game finishes loading mods)`——这是正常的：游戏加载器在调用模组
    `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，而跨模组反射（ModReflect）要求已登记，所以桶守卫会等到
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。

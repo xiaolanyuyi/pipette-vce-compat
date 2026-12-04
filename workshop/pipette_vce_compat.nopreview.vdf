@@ -6,5 +6,5 @@
 	"visibility"	"2"
 	"title"		"移液枪 × 原版化学扩展 兼容补丁 / Pipette × Vanilla Chem Ext Compat"
 	"description"	"一键配平兼容补丁。需要 Pen的移液枪 + 原版化学扩展；详见创意工坊页面。"
-	"changenote"		"v2.1.1 修复模组扫描器拒绝激活（改用 ModReflect，不再声明 reflection-external）；适配 Pen的移液枪 1.2.1"
+	"changenote"		"v2.1.2 修复往核废料桶倒试剂被还原、快克因成盐配平被水门槛挡住"
 }
