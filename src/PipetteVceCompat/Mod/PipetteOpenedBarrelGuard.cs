@@ -166,7 +166,7 @@ namespace PipetteVceCompat
             }, skipValidate: true);
         }
 
-        private static bool IsOpenedBarrel(GameItem item)
+        internal static bool IsOpenedBarrel(GameItem item)
         {
             try
             {

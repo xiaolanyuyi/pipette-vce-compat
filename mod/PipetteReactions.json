@@ -328,7 +328,7 @@
             "pipette"
           ]
         },
-        "catalyticFullAt": 0.1111,
+        "catalyticFullAt": 0.1112,
         "additionalSubstrates": [
           {
             "liquid": "vce_nitric_acid",
@@ -361,7 +361,7 @@
             "pipette"
           ]
         },
-        "catalyticFullAt": 0.0202,
+        "catalyticFullAt": 0.0203,
         "requiresAny": [
           "ia_acetic_acid"
         ]

@@ -74,7 +74,7 @@ static class Program
         string content = DEFAULT_CONTENT;
         string title = null;
         string desc = null;
-        string changenote = "v2.0.1 add tags and preview";
+        string changenote = "v2.1.0 pipette 1.2.1 compatibility";
         var tags = new List<string> { "Mod", "Gameplay", "Simplified Chinese" };
 
         foreach (var a in args)

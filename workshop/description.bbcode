@@ -10,7 +10,8 @@
 
 [h2]—— 这个补丁做什么 ——[/h2]
 [h3]1. 一键配平（19 条规则）[/h3]
-把移液枪吸满对应试剂后拖到目标容器一次，就会自动把试剂补到配方要求的比例；[b]已经配平就不动作、不会过量[/b]，反应本身仍由原版化学扩展按它自己的每秒/过夜结算进行，不是跳过它的化学。
+用超级移液枪绑定试剂容器、再点目标容器一次，就会自动把试剂补到配方要求的比例；[b]已经配平就不动作、不会过量[/b]，反应本身仍由原版化学扩展按它自己的每秒/过夜结算进行，不是跳过它的化学。
+（移液枪 1.2.1 起超级枪是"绑定式"：空枪点试剂容器 = 绑定，再点目标 = 配平；点回源容器、移走或换装备 = 解绑。）
 [list]
 [*]生石灰 → 苛化提纯碱（污染物 1:1）
 [*]硅胶 → 酸脱氟（污染物 1:4）
@@ -27,12 +28,13 @@
 [/list]
 
 [h3]2. 修复核废料桶漏洞[/h3]
-撬开的核废料桶里的放射液（废燃料 / 溶解钚 / 裂变产物）不能再被移液枪吸走；往桶里倒试剂不受影响，溶解、还原、萃取、固化流程照常。
+撬开的核废料桶里的放射液（废燃料 / 溶解钚 / 裂变产物）不能再被移液枪吸走：普通枪的吸取会被还原，超级枪也不能把桶绑成源容器；往桶里倒试剂不受影响，溶解、还原、萃取、固化流程照常。
 
 [h2]—— 使用要点 ——[/h2]
 [list]
-[*]先放底物、再把试剂拖上去；枪容量 100 mL，大体积（如核废料桶的 500 mL 酸）多拖几次，每次只补差额。
-[*]硝化先加硝酸再补催化酸；酯化先加乙酸再补催化酸。顺序反了再拖一次就会补正。
+[*]先放底物，再用空超级枪点试剂容器完成绑定，然后点目标容器配平；源容器是几升的大桶就一次搬几升，目标装不下就分几次点，每次只补差额。
+[*]绑定失败没有提示：请确认源容器是自己的、在背包/货架里、且非空。
+[*]硝化先加硝酸再补催化酸；酯化先加乙酸再补催化酸。顺序反了再点一次就会补正。
 [*]核废料顺序：浓酸（先加，VCE 要求酸占非放射性液体 ≥98%）→ 还原剂 → 乙酸乙酯 → 加热到 300°C 后补水玻璃固化。
 [*]稀释试剂也能识别：矿石路线的生石灰通常只有 25–30%，照样可以直接用；随行的杂质用 VCE 的[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]水滤芯[/url]收尾即可。
 [/list]
@@ -40,10 +42,11 @@
 [h2]—— 兼容版本 ——[/h2]
 [list]
 [*]游戏：1.0.0.16（VERSION 100-Rev16）
-[*]Pen的移液枪：1.1.5
+[*]Pen的移液枪：1.2.1
 [*]原版化学扩展：1.11.1
 [/list]
-两个前置模组更新后，如果移液枪改了交互入口，桶守卫会自动跳过（日志有 Warn），配平规则不受影响。
+两个前置模组更新后，如果移液枪改了交互入口或模式判定，对应补丁会自动跳过（日志有 Warn），配平规则本身不受影响。
+自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 3 行 `[pipette-vce-compat] hooked ...`。
 
 [h2]—— 说明 / 源码 / 更新记录 ——[/h2]
 [list]
@@ -56,9 +59,9 @@
 [b]Unofficial compatibility patch: Pen's Pipette × Vanilla Chemistry Expansion[/b]
 
 [list]
-[*][b]One-drag ratio balancing (19 rules)[/b]: fill the auto-pipette with a reagent and drag it onto the target once; it tops the reagent up to the recipe's stoichiometric ratio and does nothing when already balanced. The reaction itself is still done by Vanilla Chemistry Expansion's own per-second/night tick.
+[*][b]One-click ratio balancing (19 rules)[/b]: bind a reagent container with the super pipette, then click the target once; it tops the reagent up to the recipe's stoichiometric ratio and does nothing when already balanced. (Pipette 1.2.1's binding flow: click a container to bind it as the source, click the target to balance; click the source again to unbind.) The reaction itself is still done by Vanilla Chemistry Expansion's own per-second/night tick.
 [*][b]Starch hydrolysis[/b]: acid is topped up to about 0.75% of (water+starch+sugar+plant matter) when starch is present, satisfying VCE's ≥0.5% requirement.
-[*][b]Nuclear barrel guard[/b]: radioactive liquids can no longer be sucked out of an opened nuclear waste barrel with the pipette; pouring reagents in still works.
+[*][b]Nuclear barrel guard[/b]: radioactive liquids can no longer be sucked out of an opened nuclear waste barrel, and the barrel can no longer be bound as a super-pipette source; pouring reagents in still works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
-[*]Game 1.0.0.16; Pipette 1.1.5; Vanilla Chem Ext 1.11.1. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
+[*]Game 1.0.0.16; Pipette 1.2.1; Vanilla Chem Ext 1.11.1. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
 [/list]
