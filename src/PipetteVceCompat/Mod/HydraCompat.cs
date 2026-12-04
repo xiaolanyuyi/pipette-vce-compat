@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using HarmonyLib;
 
 namespace PipetteVceCompat
@@ -45,8 +44,6 @@ namespace PipetteVceCompat
         }
 
         private static Type _rulesType;
-        private static PropertyInfo _rulesProperty;
-        private static Dictionary<string, MemberInfo> _members;
         private static List<RuleInfo> _rules;
         private static int _rulesCount = -1;
 
@@ -211,9 +208,9 @@ namespace PipetteVceCompat
         {
             if (_rulesType == null)
             {
-                // FindType goes through ModReflect (Pen_mod_pipette is a declared prerequisite).
-                // Fall back to a plain type lookup so a trust-policy change cannot silently
-                // disable the detection layer.
+                // Everything goes through ModReflect: Pen_mod_pipette is a declared prerequisite
+                // and the game's mod scanner refuses undeclared direct reflection (reflection-
+                // external) in mod assemblies, so no raw System.Reflection calls live here.
                 try
                 {
                     _rulesType = ModReflect.FindType("PenPipette.PipetteRules");
@@ -224,24 +221,6 @@ namespace PipetteVceCompat
                 }
                 if (_rulesType == null)
                 {
-                    try
-                    {
-                        _rulesType = Type.GetType("PenPipette.PipetteRules, Pen_mod_pipette");
-                    }
-                    catch
-                    {
-                        _rulesType = null;
-                    }
-                }
-                if (_rulesType == null)
-                {
-                    return null;
-                }
-                _rulesProperty = _rulesType.GetProperty("Rules",
-                    BindingFlags.Public | BindingFlags.Static);
-                if (_rulesProperty == null)
-                {
-                    _rulesType = null;
                     return null;
                 }
             }
@@ -249,7 +228,7 @@ namespace PipetteVceCompat
             object raw;
             try
             {
-                raw = _rulesProperty.GetValue(null, null);
+                raw = ModReflect.GetStatic(_rulesType, "Rules");
             }
             catch
             {
@@ -278,12 +257,12 @@ namespace PipetteVceCompat
                 {
                     list.Add(new RuleInfo
                     {
-                        Id = Read<string>(rule, "Id"),
-                        MainLiquid = Read<string>(rule, "MainLiquid"),
-                        MinShare = Read<double>(rule, "MinShare"),
-                        Priority = Read<int>(rule, "Priority"),
-                        Mode = Read<int>(rule, "Mode"),
-                        Ours = string.Equals(Read<string>(rule, "SourceModId"),
+                        Id = ModReflect.Get<string>(rule, "Id"),
+                        MainLiquid = ModReflect.Get<string>(rule, "MainLiquid"),
+                        MinShare = ModReflect.Get<double>(rule, "MinShare"),
+                        Priority = ModReflect.Get<int>(rule, "Priority"),
+                        Mode = ModReflect.Get<int>(rule, "Mode"),
+                        Ours = string.Equals(ModReflect.Get<string>(rule, "SourceModId"),
                             CompatMod.ModId, StringComparison.Ordinal)
                     });
                 }
@@ -295,32 +274,6 @@ namespace PipetteVceCompat
             _rules = list;
             _rulesCount = count;
             return list;
-        }
-
-        private static T Read<T>(object rule, string member)
-        {
-            if (_members == null)
-            {
-                _members = new Dictionary<string, MemberInfo>(StringComparer.Ordinal);
-            }
-            MemberInfo info;
-            if (!_members.TryGetValue(member, out info))
-            {
-                const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
-                info = (MemberInfo)_rulesType.GetProperty(member, flags)
-                       ?? (MemberInfo)_rulesType.GetField(member, flags);
-                if (info == null)
-                {
-                    throw new MissingMemberException(_rulesType.FullName, member);
-                }
-                _members[member] = info;
-            }
-            var property = info as PropertyInfo;
-            if (property != null)
-            {
-                return (T)property.GetValue(rule, null);
-            }
-            return (T)((FieldInfo)info).GetValue(rule);
         }
     }
 }
