@@ -176,6 +176,7 @@ namespace PipetteVceCompat
             // cannot take the rest of the patch down with them.
             PatchHydraDetect(harmony);
             PatchBindingGuard(harmony);
+            PatchBrineTopup(harmony);
 
             Applied = true;
             return true;
@@ -201,6 +202,29 @@ namespace PipetteVceCompat
             catch (Exception e)
             {
                 Log.Warn("could not hook PenPipette.HydraMode.Detect: " + e.Message);
+            }
+        }
+
+        private static void PatchBrineTopup(Harmony harmony)
+        {
+            try
+            {
+                var waterTransferType = ModReflect.FindType("PenPipette.WaterTransfer");
+                if (waterTransferType == null)
+                {
+                    Log.Warn("PenPipette.WaterTransfer not found; brine water top-up inactive");
+                    return;
+                }
+                var tryTransfer = ModReflect.Target(waterTransferType, "TryTransfer");
+                harmony.Patch(
+                    tryTransfer,
+                    new HarmonyMethod(AccessTools.Method(typeof(BrineTopup), "TryTransferPrefix")),
+                    null);
+                Log.Info("hooked " + waterTransferType.FullName + ".TryTransfer (brine water top-up)");
+            }
+            catch (Exception e)
+            {
+                Log.Warn("could not hook PenPipette.WaterTransfer.TryTransfer: " + e.Message);
             }
         }
 

@@ -16,7 +16,7 @@ vce_stage_balance_extractant,Top up ethyl acetate to 2x the fission products
 vce_stage_balance_dream_toxin,Top up vanilla acid to about 2.5 pct of the extracts (dream toxin needs 0.5-5 pct)
 vce_stage_balance_crackine,Top up vanilla acid to 10 pct of the alkaloid
 vce_stage_balance_water_glass,Top up vanilla acid to 1x the water glass
-vce_stage_balance_tnt_catalyst,Top up vanilla acid to about 10 pct of the mix (nitration catalyst)
+vce_stage_balance_tnt_catalyst,Top up vanilla acid to 10.5 pct of the total liquid (nitration catalyst; VCE needs 10 pct)
 vce_stage_balance_ester_catalyst,Top up vanilla acid to about 1 pct of the mix (esterification catalyst)
 vce_stage_balance_barrel_acid,Top up vanilla acid to 1x the spent fuel (dissolving)
 vce_stage_balance_quartz,Top up base to 1x the quartz (water glass)

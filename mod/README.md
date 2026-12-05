@@ -1,7 +1,7 @@
 # 移液枪 × 原版化学扩展 兼容补丁（一键配平版）
 
-MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
-适配：**Pen的移液枪 1.2.1**（绑定式操作）+ **原版化学扩展 1.11.1**（2026-12-03 构建）
+MOD ID：`pipette_vce_compat`　版本：**2.1.3**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
+适配：**Pen的移液枪 1.2.1**（绑定式操作）+ **原版化学扩展 1.12.0**（2026-12-05 更新）
 
 安装/卸载只需增删本文件夹（已放在 `Probably Stolen\\Mods\\pipette_vce_compat\\`）。
 
@@ -14,7 +14,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
 
 原版化学扩展（VCE）的配方都要求**固定化学计量比**（1:1、1:3、1:4、10:1、1:10…）。手动量体积很容易加多或加少：
 酸加多了梦毒不生成、硅胶加少了污染物除不干净、还原剂加多了浪费。
-本补丁给自动移液枪（超级移液枪）补 19 条**配平规则**：
+本补丁给自动移液枪（超级移液枪）补 19 条**配平规则**，外加 1 条**电解盐水自动补水**：
 
 > **绑定试剂容器 → 点目标容器一次 = 自动补到配方要求的比例；已经配平了就不动作（不会过量）。**
 >
@@ -45,7 +45,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
 | 酸 | 梦帽+梦魇萃取液 | 原版酸 ≈ 萃取液总量 ×2.5%（梦毒要求 0.5–5%） |
 | 酸 | `vce_alkaloid` 生物碱 | 原版酸 = 生物碱 ×10%（快克因成盐 10:1；含水多也会先加酸，烧干到 ≤1% 后成盐） |
 | 酸 | `vce_water_glass` 水玻璃 | 原版酸 = 水玻璃 ×1（析出硅胶 1:1） |
-| 酸 | 甲苯 + 硝酸 | 原版酸 ≈ 混液总量 ×10%（硝化催化，需已有硝酸） |
+| 酸 | 甲苯 + 硝酸 | 原版酸 = 液总量 ×10.5%（硝化催化；VCE 要求 ≥总液量 10%，多 0.5% 留给整数取整） |
 | 酸 | 酒精 + 乙酸 | 原版酸 ≈ 混液总量 ×1%（酯化催化，需已有乙酸） |
 | 酸 | 开盖核废料桶的废燃料 | 原版酸 = 废燃料 ×1（溶解） |
 | 酸 | 含淀粉的溶液（糖化） | 原版酸 ≈ (水+淀粉+糖+植物碎屑) ×0.75%（淀粉水解要求 ≥总量0.5%，同时低于酵母安全线 1%） |
@@ -66,10 +66,20 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
 3. **乙酸乙酯** → 补到裂变产物的 2 倍。
 4. 放射性归零前，**水玻璃** → 补到放射性液体总量 1:1，然后加热到 300°C 玻璃固化。
 
+## C. 电解盐水自动补水（10 盐 : 3 水）
+
+VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）。水不够时机器只会按剩余水缩量处理，
+盐会一直剩着。用法：**绑定一桶水**（超级枪空枪点水容器，自动进入注水模式）→ **点装有食盐的容器**一次，
+水自动补到食盐的 0.3 倍（向上取整，保证当晚会把盐处理完）；已经够水就不动作。
+
+- 只补水、不补盐；电解出来的碱留在容器里不影响判定。
+- 目标容器装不下时按剩余容量截断，倒掉一部分/换大容器后再点一次即可。
+- 普通移液枪不受影响；注水模式的"水质混合"也完全不变（只有目标里含食盐时才由本补丁接管）。
+
 ## 启用步骤与日志
 
 1. 启用 `Pen的移液枪`、`原版化学扩展`、本补丁（本补丁声明了这两个前置）。
-2. 启动游戏时日志会先出现 `[pipette-vce-compat] init pipette_vce_compat v2.1.2` 和
+2. 启动游戏时日志会先出现 `[pipette-vce-compat] init pipette_vce_compat v2.1.3` 和
    `enabled (guard will hook after the game finishes loading mods)`——这是正常的：游戏加载器在调用模组
    `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，而跨模组反射（ModReflect）要求已登记，所以桶守卫会等到
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。
@@ -77,6 +87,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
    - `[pipette-vce-compat] hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
    - `[pipette-vce-compat] hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
    - `[pipette-vce-compat] hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
+   - `[pipette-vce-compat] hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
    - `pipette rules loaded: 21`（移液枪 1.2.1 内置 14 + 本补丁 7 个模式）
    - 注意：1.2.1 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，看不到那 12 行是正常的
 4. 如果**整局游戏都没有** `hooked ...` 这一行，说明桶守卫没装上（配平规则不受影响），请把日志发出来；
@@ -89,6 +100,10 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
 - 容器里放酒精 → 绑定**乙酸**容器后点酒精容器：乙酸 = 酒精。
 - 容器里放辣椒素+酒精 → 绑定**酒精**容器后点一次：酒精 = 辣椒素 ×4。
 - 容器里放生物碱 → 绑定**酸**容器后点一次：酸 = 生物碱 ×10%（含水 >1% 时不动作）。
+- 容器里放**食盐**（可含碱/水）→ 绑定**水**容器后点一次：水补到食盐的 0.3 倍（10 盐 : 3 水）；
+  再点一次应不再增加。
+- 容器里放甲苯 + 硝酸（可含水）→ 绑定**酸**容器后点一次：酸补到**总液量**的 10.5%（VCE 硝化门槛 10%）；
+  再点一次不再增加。
 - 碱+化学污染物 → 绑定**生石灰**容器后点一次：生石灰 = 污染物；等苛化跑完，污染物被清掉。
 - 酸（≥80%）+化学污染物 → 绑定**硅胶**容器后点一次：硅胶 = 污染物/4；100°C 以上开始脱氟。
 - 开盖核废料桶 → 绑定**原版酸**容器后点几次：每次只补"还差的量"。
@@ -144,7 +159,13 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.2**　游戏版本：**1.0.0.16�
 - **配平规则只作用于 VCE 有明确化学计量比的步骤**。以下没有做配平，需要玩家自己控制：
   * 成型机/机器配方是"绝对体积阈值"（如注射剂 ≥5000 µL、炸药 ≥250 mL），topup 只能调比例，无法表达绝对体积；
   * 发酵水解要求原版酸占**总液量** ≥0.5%（topup 只能按底物比例算），请手动加；
-  * 电解、蒸馏、HPLC、分液漏斗、复装机、成型机都在机器内部结算，移液枪只负责把液体搬到位。
+  * 电解、蒸馏、HPLC、分液漏斗、复装机、成型机都在机器内部结算，移液枪只负责把液体搬到位
+    （电解盐水的**进料补水**已由功能 C 覆盖；盐仍要自己放）。
+- **电解补水只认注水模式**：源容器里水必须是最多的液体且至少占一半；目标容器满了会跳过。
+- **硝化催化酸**按总液量 10.5% 配平；酸源本身含水时（微稀释 p≥0.9）一次点击也有 ~10.38%，够 10% 门槛；
+  明显稀释的酸源多点几次即可（每次都按真实总液量重算，达标后不再倒液）。
+- **VCE 1.12.0 新增的 HMX 支线没有单独配平规则**（乌洛托品:硝酸 = 1:3 需手动加；HMX 硝化同样要求酸 ≥ 总液量 10%）。
+  红矾/钨等新内容同理，后续版本再补。
 - 头孢菌素 C 的基因组/纯度数据原版化学扩展自己已经反射挂上了 `OnTarget`，本补丁不重复处理。
 - 移液枪的 hydra 反应/配平路径不调用 `OnLiquidContainerPourInto`、不过滤、不混温（移液枪固有行为），
   容器价格/水质标签可能延后一 tick 刷新。
@@ -159,6 +180,9 @@ Vanilla Chemistry Expansion's stoichiometry (quicklime:contaminant 1:1, silica:c
 water glass:acid 1:1, toluene:nitric 1:3, alcohol:acetic 1:1, alkaloid:acid 10:1, capsaicin:alcohol 1:4,
 dissolved plutonium:reductant 1:10, fission products:ethyl acetate 1:2, radioactive:water glass 1:1,
 dream:nightmare extract 1:1, plus the catalyst-acid ratios for dream toxin/nitration/esterification).
+The nitration catalyst acid follows VCE's real rule - 10 pct of the **total** liquid volume, not of the
+toluene - so diluted nitric acid (which carries water) no longer leaves the mix short of acid.
 Already balanced = no action, no overfill. VCE's own per-tick chemistry still does the actual reaction.
-Also keeps the opened nuclear waste barrel from being drained by the pipette.
+Also keeps the opened nuclear waste barrel from being drained by the pipette, and lets the super pipette
+top up electrolysis brine to 10 salt : 3 water (bind a water container, click the salt container).
 Requires Pen_mod_pipette + vanilla_chem_ext.

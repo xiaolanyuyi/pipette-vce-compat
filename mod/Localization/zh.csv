@@ -16,7 +16,7 @@ vce_stage_balance_extractant,补乙酸乙酯到裂变产物的 2 倍
 vce_stage_balance_dream_toxin,补原版酸到萃取液总量的约 2.5%（梦毒要求 0.5–5%）
 vce_stage_balance_crackine,补原版酸到生物碱的 10%（快克因成盐）
 vce_stage_balance_water_glass,补原版酸到水玻璃的 1 倍（析出硅胶）
-vce_stage_balance_tnt_catalyst,补原版酸到混液总量的约 10%（硝化催化）
+vce_stage_balance_tnt_catalyst,补原版酸到液总量的 10.5%（硝化催化；VCE 门槛 10%）
 vce_stage_balance_ester_catalyst,补原版酸到混液总量的约 1%（酯化催化）
 vce_stage_balance_barrel_acid,补原版酸到废燃料的 1 倍（溶解）
 vce_stage_balance_quartz,补碱到石英的 1 倍（制水玻璃）

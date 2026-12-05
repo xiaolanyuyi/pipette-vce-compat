@@ -4,7 +4,7 @@
 
 Pen的移液枪会扫描每个已启用 mod 根目录下的 `PipetteReactions.json`，把里面的 `modes` 与 `patches`
 编译进它自己的 hydra 规则表（在内存里，不写回任何文件）。本补丁的规则都用这个公开接口实现，
-DLL 只负责两件事：核废料桶守卫，以及 1.2.1 新判定下让 VCE 模式仍能被识别（见 §4、§5）。
+DLL 只负责三件事：核废料桶守卫、1.2.1 新判定下让 VCE 模式仍能被识别、以及电解盐水自动补水（见 §4、§5、§6）。
 
 规则是纯数据的：
 
@@ -49,6 +49,20 @@ DLL 只负责两件事：核废料桶守卫，以及 1.2.1 新判定下让 VCE �
 `forbidOver` / `requires` 是按**目标液体占比**的前置条件（例如快克因要求含水 ≤1%、
 生石灰苛化要求碱 ≥50%），不满足时该阶段不触发。
 
+### 少数步骤用 `balance`（按目标总液量）而不是 topup
+
+VCE 的硝化要求 `酸 ≥ 容器总液量 × 10%`（`FlavorChemistry.Nitrate`），而 topup 只能按**底物**比例算。
+所以 `vce_balance_tnt_catalyst` 写成内置的 `kind: "balance"` 阶段（和移液枪自己的「矿物质补平」同一套）：
+
+```
+targetTotal = 目标总液量（含甲苯、硝酸、水、已生成的 TNT、酸）
+required    = max(0, round((targetTotal × 0.105 - target.acid) / (1 - 0.105)))
+transfer    = round(required × 源容器总量 / 源容器酸量)
+```
+
+10% 是 VCE 的真实门槛（严格 `<` 判失败），0.5% 是整数取整余量。这样"稀释硝酸带进来的水"也被算进总液量，
+不会再出现"按甲苯算 10%、实际总量 10% 不够"的问题。
+
 ## 3. 为什么是"配平"而不是"瞬间反应"
 
 VCE 的化学是挂在容器每秒 tick（夜间额外 360 tick）上的持续结算。移液枪的 hydra 原本可以在拖拽瞬间
@@ -85,3 +99,20 @@ VCE 把撬开的核废料桶做成"内容物不能离开"的容器，方式是�
 跨 mod 调用走游戏提供的 `ModReflect`（前置 mod 需在 manifest 的 `<Prerequisites>` 里声明），
 不申请反射能力。因为游戏加载器在调用 `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，
 守卫会等到第一个"所有模组登记完成"的钩子（模组资产加载 / 读档 / 新游戏）再安装。
+
+## 6. 电解盐水补水（DLL）
+
+VCE 电解槽每天按 `1 盐 : 0.3 水`（`Electrolyzer.WATER_PER_SALT`）消耗盐水；水不够时 `Plan()` 只按
+`floor(水 / 0.3)` 缩量处理，剩下的盐不动，玩家只能反复手动补水。
+
+移液枪的注水模式（mode 13）由 `PenPipette.WaterTransfer.TryTransfer` 执行，只做**水质等级混合**：
+目标里除了水/惰性杂质以外的任何液体（包括 `vce_salt` 和电解产生的 `base`）都会让它直接拒绝。
+补丁因此在 `WaterTransfer.TryTransfer` 上加了一个 **Prefix**：
+
+- 目标里 `vce_salt > 0` 时：`need = ceil(盐 × 0.3) - 目标水`；
+  按 `need × 源容器总量 / 源容器水` 折算实际倒出体积（和移液枪的换算公式一致），
+  优先调用移液枪自己的 `PenPipette.LiquidTransferUtil.PourAmount` 倒水（过滤/温度/贴图/音效一致），
+  然后返回 `false` 跳过水质混合阶段。
+- 其他目标返回 `true`，原样交给移液枪的水质混合逻辑，行为完全不变。
+- 源容器水不到一半、目标已满时跳过并写 Info/Warn 日志；`PourAmount` 在未来版本改名时自动退回本地的
+  按比例倾倒实现，不会让整个补丁失效。

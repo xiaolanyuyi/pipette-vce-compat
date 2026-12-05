@@ -311,30 +311,12 @@
       "addStage": {
         "id": "vce_balance_tnt_catalyst",
         "labelKey": "vce_stage_balance_tnt_catalyst",
-        "kind": "topup",
+        "kind": "balance",
         "conversion": false,
-        "substrate": {
-          "liquid": "vce_toluene",
-          "locations": [
-            "target"
-          ]
-        },
-        "catalytic": {
-          "liquid": "acid",
-          "locations": [
-            "pipette"
-          ]
-        },
-        "catalyticFullAt": 0.1112,
-        "additionalSubstrates": [
-          {
-            "liquid": "vce_nitric_acid",
-            "locations": [
-              "target"
-            ]
-          }
-        ],
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.105,
         "requiresAny": [
+          "vce_toluene",
           "vce_nitric_acid"
         ]
       }
