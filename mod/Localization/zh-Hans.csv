@@ -9,7 +9,9 @@ vce_mode_ethyl_acetate,乙酸乙酯·钚萃取配平
 vce_stage_balance_quicklime,补生石灰到与化学污染物 1:1（苛化）
 vce_stage_balance_silica,补硅胶到化学污染物的 1/4（脱氟）
 vce_stage_balance_nitric,补硝酸到甲苯的 3 倍（硝化）
+vce_stage_balance_nitric_hmx,补硝酸到乌洛托品的 3 倍（HMX 硝化）
 vce_stage_balance_acetic,补乙酸到酒精的 1 倍（酯化）
+vce_stage_balance_urotropine,补乙酸到甲苯的 1/2（乌洛托品前体；需 ≤ −10°C）
 vce_stage_balance_extract,补梦帽萃取液到与梦魇帽萃取液 1:1
 vce_stage_balance_vitrify,补水玻璃到放射性液体总量的 1 倍（玻璃固化）
 vce_stage_balance_extractant,补乙酸乙酯到裂变产物的 2 倍
@@ -17,6 +19,7 @@ vce_stage_balance_dream_toxin,补原版酸到萃取液总量的约 2.5%（梦毒
 vce_stage_balance_crackine,补原版酸到生物碱的 10%（快克因成盐）
 vce_stage_balance_water_glass,补原版酸到水玻璃的 1 倍（析出硅胶）
 vce_stage_balance_tnt_catalyst,补原版酸到液总量的 10.5%（硝化催化；VCE 门槛 10%）
+vce_stage_balance_hmx_catalyst,补原版酸到液总量的 10.5%（HMX 硝化催化；VCE 门槛 10%）
 vce_stage_balance_ester_catalyst,补原版酸到混液总量的约 1%（酯化催化）
 vce_stage_balance_barrel_acid,补原版酸到废燃料的 1 倍（溶解）
 vce_stage_balance_quartz,补碱到石英的 1 倍（制水玻璃）

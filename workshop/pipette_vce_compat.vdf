@@ -7,5 +7,5 @@
 	"visibility"		"0"
 	"title"		"移液枪 × 原版化学扩展 兼容补丁 / Pipette × Vanilla Chem Ext Compat"
 	"description"		"一键配平兼容补丁。需要 Pen的移液枪 + 原版化学扩展；详见创意工坊页面。"
-	"changenote"		"v2.1.3 修复硝化催化酸按甲苯算导致加酸不足（改为按总液量 10.5%）、新增电解盐水自动补水 10 盐 : 3 水"
+	"changenote"		"v2.1.4 适配 VCE 1.12.0 新增 HMX 支线：乙酸=甲苯/2（乌洛托品前体）、硝酸=乌洛托品×3、催化酸=总液量 10.5%"
 }

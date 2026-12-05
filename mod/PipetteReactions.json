@@ -324,6 +324,21 @@
     {
       "mode": "acid",
       "addStage": {
+        "id": "vce_balance_hmx_catalyst",
+        "labelKey": "vce_stage_balance_hmx_catalyst",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.105,
+        "requiresAny": [
+          "vce_urotropine",
+          "vce_nitric_acid"
+        ]
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
         "id": "vce_balance_ester_catalyst",
         "labelKey": "vce_stage_balance_ester_catalyst",
         "kind": "topup",
@@ -525,6 +540,53 @@
           ]
         },
         "catalyticFullAt": 0.0075
+      }
+    },
+    {
+      "mode": "vce_nitric_acid",
+      "addStage": {
+        "id": "vce_balance_nitric_hmx",
+        "labelKey": "vce_stage_balance_nitric_hmx",
+        "kind": "topup",
+        "conversion": false,
+        "substrate": {
+          "liquid": "vce_urotropine",
+          "locations": [
+            "target"
+          ]
+        },
+        "catalytic": {
+          "liquid": "vce_nitric_acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "catalyticFullAt": 3
+      }
+    },
+    {
+      "mode": "ia_acetic_acid",
+      "addStage": {
+        "id": "vce_balance_urotropine",
+        "labelKey": "vce_stage_balance_urotropine",
+        "kind": "topup",
+        "conversion": false,
+        "substrate": {
+          "liquid": "vce_toluene",
+          "locations": [
+            "target"
+          ]
+        },
+        "catalytic": {
+          "liquid": "ia_acetic_acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "catalyticFullAt": 0.5,
+        "forbidOver": {
+          "vce_nitric_acid": 0
+        }
       }
     }
   ]
