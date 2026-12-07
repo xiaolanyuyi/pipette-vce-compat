@@ -3,46 +3,82 @@ using System;
 namespace PipetteVceCompat
 {
     /// <summary>
-    /// VanillaChemExt.Electrolyzer consumes the brine in its feed container one salt part at
-    /// a time and needs 0.3 parts of water for every part of salt (WATER_PER_SALT, i.e.
-    /// 10 salt : 3 water). As soon as the water runs short, Plan() clamps the cycle to the
-    /// remaining water and the machine quietly under-processes the salt, so players have to
-    /// keep topping the water up by hand.
-    ///
-    /// Pen_mod_pipette 1.2.1 routes a bound water container through
-    /// PenPipette.WaterTransfer.TryTransfer, which only does water-purity blending and refuses
-    /// every target that holds a liquid other than water/its tolerated impurities - a brine
-    /// container (water + vce_salt, plus the base the electrolysis leaves behind) is therefore
-    /// out of reach. This prefix handles exactly that case: it tops the water up to
-    /// 0.3 x the salt already in the target and lets the pipette's own water blending run for
-    /// everything else.
-    ///
-    /// Only the super pipette's water mode calls TryTransfer, so the normal pipette's free-pour
-    /// behaviour is untouched.
+    /// VanillaChemExt.Electrolyzer consumes brine at WATER_PER_SALT = 0.3 (10 salt : 3 water).
+    /// PenPipette.WaterTransfer only accepts water + tolerated impurities, so brine containers
+    /// containing vce_salt are rejected. BrineTopup intercepts both TryTransfer and Describe
+    /// for brine targets so clicking pours the exact water top-up (rounded up to match VCE's
+    /// floor(water / 0.3)), hovering shows a clear preview, and draining the source triggers
+    /// PipetteTransfer's normal empty-source unbind.
     /// </summary>
     internal static class BrineTopup
     {
         internal const string SaltId = "vce_salt";
         internal const string WaterId = "water";
 
-        /// <summary>VanillaChemExt.Electrolyzer.WATER_PER_SALT = 0.3 = 10 salt : 3 water.</summary>
+        /// <summary>VanillaChemExt.Electrolyzer.WATER_PER_SALT = 0.3 (10 salt : 3 water).</summary>
         internal const double WaterPerSalt = 0.3;
 
-        // PenPipette.LiquidTransferUtil is internal to the pipette mod; resolved through
-        // ModReflect like every other cross-mod touch point so the scanner stays happy.
-        private static Type _pourUtilType;
-        private static bool _pourUtilUnavailable;
+        internal enum SkipReason
+        {
+            None,
+            AlreadyEnough,
+            SourceNoWater,
+            SourceLowWater,
+            TargetFull
+        }
 
-        /// <summary>
-        /// Prefix for PenPipette.WaterTransfer.TryTransfer(GameItem source, GameItem target, ...).
-        /// Returning false skips the water-purity transfer; the out parameters keep their
-        /// defaults and the caller's switch simply does nothing.
-        /// </summary>
-        private static bool TryTransferPrefix(GameItem source, GameItem target)
+        internal struct BrinePlan
+        {
+            public bool Applicable;
+            public int Salt;
+            public int Water;
+            public int Required;
+            public int Transfer;
+            public int ProjectedWater;
+            public int SourceWaterPercent;
+            public SkipReason Reason;
+        }
+
+        /// <summary>Prefix for PenPipette.WaterTransfer.TryTransfer.</summary>
+        private static bool TryTransferPrefix(
+            GameItem source,
+            GameItem target,
+            ref int amount,
+            ref string targetBeforeGrade,
+            ref string targetAfterGrade,
+            ref object __result)
         {
             try
             {
-                return !TryTopUp(source, target);
+                var plan = Plan(source, target);
+                if (!plan.Applicable)
+                {
+                    return true;
+                }
+                if (plan.Transfer <= 0)
+                {
+                    LogSkip(plan);
+                    return true;
+                }
+
+                if (!Pour(source, target, plan.Transfer))
+                {
+                    return true;
+                }
+
+                amount = plan.Transfer;
+                targetBeforeGrade = "brine";
+                targetAfterGrade = "brine";
+                var applied = Upstream.WaterResultApplied;
+                if (applied != null)
+                {
+                    __result = applied;
+                }
+
+                Log.Info("brine top-up: salt=" + plan.Salt + "uL water " + plan.Water + "uL -> "
+                    + Upstream.Part(target, WaterId) + "uL (poured " + plan.Transfer + "uL, "
+                    + Upstream.Part(target, SaltId) + "uL salt needs " + plan.Required + "uL water)");
+                return false;
             }
             catch (Exception e)
             {
@@ -51,61 +87,105 @@ namespace PipetteVceCompat
             }
         }
 
-        /// <summary>
-        /// Tops the water in <paramref name="target"/> up to 0.3 x its salt content.
-        /// </summary>
-        /// <returns>true when water was poured (so the water-purity transfer must be skipped).</returns>
-        internal static bool TryTopUp(GameItem source, GameItem target)
+        /// <summary>Prefix for PenPipette.WaterTransfer.Describe(GameItem source, GameItem target).</summary>
+        private static bool DescribePrefix(GameItem source, GameItem target, ref string __result)
         {
-            if (source == null || target == null)
+            try
             {
+                var plan = Plan(source, target);
+                if (!plan.Applicable)
+                {
+                    return true;
+                }
+
+                string body;
+                switch (plan.Reason)
+                {
+                    case SkipReason.AlreadyEnough:
+                        body = Upstream.Text(
+                            "vce_brine_already_enough",
+                            "Brine already balanced (10 salt : 3 water)");
+                        break;
+                    case SkipReason.TargetFull:
+                        body = Upstream.Text(
+                            "vce_brine_target_full",
+                            "Target container is full");
+                        break;
+                    case SkipReason.SourceNoWater:
+                    case SkipReason.SourceLowWater:
+                        body = Upstream.Text(
+                            "vce_brine_source_low",
+                            "Bound source is under 50 pct water; skipped");
+                        break;
+                    default:
+                        body = Upstream.Text(
+                            "vce_brine_preview",
+                            "Brine top-up: pour {0} (water {1} -> {2}, 10 salt : 3 water)",
+                            Upstream.FormatUnit(plan.Transfer),
+                            Upstream.FormatUnit(plan.Water),
+                            Upstream.FormatUnit(plan.ProjectedWater));
+                        break;
+                }
+
+                __result = Upstream.WrapWaterPreview(source, body);
                 return false;
             }
-            if (source.uniqueId == target.uniqueId)
+            catch (Exception e)
             {
-                return false;
+                Log.Warn("brine preview failed: " + e.Message);
+                return true;
+            }
+        }
+
+        internal static BrinePlan Plan(GameItem source, GameItem target)
+        {
+            var plan = default(BrinePlan);
+            if (source == null || target == null || source.uniqueId == target.uniqueId)
+            {
+                return plan;
             }
             if (!target.IsTag("LIQUID_CONTAINER_TAG"))
             {
-                return false;
+                return plan;
             }
-            var salt = Part(target, SaltId);
+            var salt = Upstream.Part(target, SaltId);
             if (salt <= 0)
             {
-                return false;
+                return plan;
             }
 
-            // Electrolyzer.Plan does floor(water / 0.3), so round up: one microlitre short
-            // would leave one salt part unprocessed until the next night.
-            var required = (int)Math.Ceiling(salt * WaterPerSalt);
-            var water = Part(target, WaterId);
-            var need = required - water;
+            plan.Applicable = true;
+            plan.Salt = salt;
+            // Electrolyzer.Plan uses floor(water / 0.3), so round up to avoid leaving 1 uL short.
+            plan.Required = (int)Math.Ceiling(salt * WaterPerSalt);
+            plan.Water = Upstream.Part(target, WaterId);
+
+            var need = plan.Required - plan.Water;
             if (need <= 0)
             {
-                return false;
+                plan.Reason = SkipReason.AlreadyEnough;
+                return plan;
             }
 
-            var sourceWater = Part(source, WaterId);
+            var sourceWater = Upstream.Part(source, WaterId);
             var sourceTotal = WaterHelper.GetTotalVolume(source);
             if (sourceWater <= 0 || sourceTotal <= 0)
             {
-                Log.Info("brine top-up skipped: the bound source has no water");
-                return false;
+                plan.Reason = SkipReason.SourceNoWater;
+                return plan;
             }
-            // The source is the pipette's water mode, so water is its largest liquid; require
-            // it to be at least half of the source anyway, otherwise we would be pouring more
-            // sludge than water into the brine.
             if ((long)sourceWater * 2 < sourceTotal)
             {
-                Log.Info("brine top-up skipped: bound source is only " + Percent(sourceWater, sourceTotal) + "% water");
-                return false;
+                plan.SourceWaterPercent = Upstream.Percent(sourceWater, sourceTotal);
+                plan.Reason = SkipReason.SourceLowWater;
+                return plan;
             }
 
             var free = WaterHelper.GetFreeCapacity(target);
             if (free <= 0)
             {
-                Log.Info("brine top-up skipped: target container is full");
-                return false;
+                plan.Reason = SkipReason.TargetFull;
+                return plan;
             }
 
             var transfer = (int)Math.Round((double)need * sourceTotal / sourceWater, MidpointRounding.AwayFromZero);
@@ -119,47 +199,37 @@ namespace PipetteVceCompat
             }
             if (transfer <= 0)
             {
-                return false;
+                plan.Reason = SkipReason.AlreadyEnough;
+                return plan;
             }
 
-            if (!Pour(source, target, transfer))
-            {
-                return false;
-            }
-
-            Log.Info("brine top-up: salt=" + salt + "uL water " + water + "uL -> " + Part(target, WaterId)
-                + "uL (poured " + transfer + "uL, " + Part(target, SaltId) + "uL salt needs " + required + "uL water)");
-            return true;
+            plan.Transfer = transfer;
+            var addedWater = (int)Math.Round((double)transfer * sourceWater / sourceTotal, MidpointRounding.AwayFromZero);
+            plan.ProjectedWater = plan.Water + Math.Min(addedWater, transfer);
+            return plan;
         }
 
-        /// <summary>
-        /// Pours <paramref name="amount"/> uL proportionally from the source into the target,
-        /// preferring the pipette's own LiquidTransferUtil so filters, temperature, sprites and
-        /// sounds behave exactly like any other pipette transfer; a small local pour is used as
-        /// a fallback if a future pipette version renames that helper.
-        /// </summary>
+        private static void LogSkip(BrinePlan plan)
+        {
+            switch (plan.Reason)
+            {
+                case SkipReason.SourceNoWater:
+                    Log.Info("brine top-up skipped: the bound source has no water");
+                    break;
+                case SkipReason.SourceLowWater:
+                    Log.Info("brine top-up skipped: bound source is only " + plan.SourceWaterPercent + "% water");
+                    break;
+                case SkipReason.TargetFull:
+                    Log.Info("brine top-up skipped: target container is full");
+                    break;
+            }
+        }
+
         private static bool Pour(GameItem source, GameItem target, int amount)
         {
-            if (!_pourUtilUnavailable)
+            if (Upstream.TryPourAmount(source, target, amount))
             {
-                try
-                {
-                    if (_pourUtilType == null)
-                    {
-                        _pourUtilType = ModReflect.FindType("PenPipette.LiquidTransferUtil");
-                    }
-                    if (_pourUtilType != null)
-                    {
-                        ModReflect.CallStatic(_pourUtilType, "PourAmount", source, target, amount);
-                        return true;
-                    }
-                    _pourUtilUnavailable = true;
-                }
-                catch (Exception e)
-                {
-                    _pourUtilUnavailable = true;
-                    Log.Warn("pipette pour helper unavailable, using the local pour: " + e.Message);
-                }
+                return true;
             }
             return PourFallback(source, target, amount);
         }
@@ -205,8 +275,8 @@ namespace PipetteVceCompat
                     }
                     var targetNow = target.GetTagReadonly(part).GetInt();
                     ChemicalHelper.HandleReceiveLiquidTemp(target, take, source);
-                    SetInt(target, part, targetNow + take);
-                    SetInt(source, part, sourceNow - take);
+                    Upstream.SetPart(target, part, targetNow + take);
+                    Upstream.SetPart(source, part, sourceNow - take);
                 }
 
                 WaterFeatureHelper.OnLiquidContainerPourInto(target, source, wasEmpty);
@@ -220,39 +290,6 @@ namespace PipetteVceCompat
                 Log.Error("brine top-up fallback pour failed", e);
                 return false;
             }
-        }
-
-        private static void SetInt(GameItem item, string part, int value)
-        {
-            item.ModifyTag(part, state =>
-            {
-                state.Enable().SetInt(value);
-            }, true);
-        }
-
-        private static int Part(GameItem item, string liquidId)
-        {
-            try
-            {
-                if (item == null || string.IsNullOrEmpty(liquidId))
-                {
-                    return 0;
-                }
-                return item.GetTagReadonly(Liquid.GetCurrentPartFromId(liquidId)).GetInt();
-            }
-            catch
-            {
-                return 0;
-            }
-        }
-
-        private static int Percent(int part, int total)
-        {
-            if (total <= 0)
-            {
-                return 0;
-            }
-            return (int)((long)part * 100 / total);
         }
     }
 }

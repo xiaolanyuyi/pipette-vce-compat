@@ -1,35 +1,21 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using HarmonyLib;
 
 namespace PipetteVceCompat
 {
     /// <summary>
     /// Pen_mod_pipette 1.2.1 compatibility.
     ///
-    /// 1.2.1 replaced the "draw the reagent into the pipette, then click the target" flow with a
-    /// binding flow (bind a source container, then click the target) and rewrote hydra mode
-    /// detection: HydraMode.Detect answers the built-in water mode whenever water is the single
-    /// largest liquid, and PipetteRules.DetectByMode no longer honours minShare, so the rule with
-    /// the largest share wins (ties go to the higher priority). Both changes make our VCE modes
-    /// unreachable:
-    ///   - VCE reagents are usually diluted in water (nitric acid is capped at 40%, silica gel
-    ///     and water glass come out of wet reactions, ethyl acetate is esterified in diluted
-    ///     alcohol), so the water shortcut wins before our rules are even looked at;
-    ///   - the built-in blend_dream_cap_extract rule now shares our dream_cap_extract main liquid
-    ///     with a higher priority (70 vs 65), so it wins the 100% tie.
+    /// 1.2.1 replaced the draw-then-pour flow with container binding and rewrote hydra mode
+    /// detection: HydraMode.Detect picks the built-in water mode whenever water is the single
+    /// largest liquid, and PipetteRules.DetectByMode ignores minShare (largest share wins, ties
+    /// broken by priority). Both changes make diluted VCE reagents unreachable and allow
+    /// built-in blend_dream_cap_extract (priority 70) to shadow our 1:1 dream-extract rule (65).
     ///
-    /// DetectPostfix fixes this without touching the other built-in modes: a built-in result is
-    /// kept while it still satisfies its own minShare, otherwise the best pipette_vce_compat rule
-    /// wins (largest share, priority on ties). The blend_* modes are the one exception: their
-    /// target checks in PipetteTransfer.HydraTarget reject a wet extract mixture as "already
-    /// lethal", so the dream-extract balancing rule takes over from blend_dream_cap_extract (the
-    /// nightmare/fanta blend variants are untouched).
-    ///
-    /// TryBindPrefix keeps the opened nuclear waste barrel from becoming a hydra source: with the
-    /// binding flow the barrel contents would be pumped into another container without ever going
-    /// through PipetteTransfer.OnTarget, which is where OpenedBarrelGuard sits.
+    /// DetectPostfix keeps built-in modes that still satisfy their own minShare, while letting
+    /// pipette_vce_compat rules take over for diluted VCE reagents and blend_* modes.
+    /// TryBindPrefix prevents the opened nuclear waste barrel from being bound as a source.
     /// </summary>
     internal static class HydraCompat
     {
@@ -43,9 +29,14 @@ namespace PipetteVceCompat
             public bool Ours;
         }
 
-        private static Type _rulesType;
         private static List<RuleInfo> _rules;
         private static int _rulesCount = -1;
+
+        internal static void Reset()
+        {
+            _rules = null;
+            _rulesCount = -1;
+        }
 
         // ---------------------------------------------------------------- Harmony patches
 
@@ -69,71 +60,12 @@ namespace PipetteVceCompat
                     return;
                 }
 
-                var current = __result;
-                if (current != 0)
+                if (!ShouldOverrideBuiltIn(__result, source, total, rules))
                 {
-                    var cur = FindByMode(rules, current);
-                    if (cur != null)
-                    {
-                        if (cur.Ours)
-                        {
-                            return; // the pipette mod already picked one of our modes
-                        }
-                        if (cur.Id != null && cur.Id.StartsWith("blend_", StringComparison.Ordinal))
-                        {
-                            // The new euphoria blend modes share their main liquid with our
-                            // balancing rules (dream_cap_extract). Their target checks in
-                            // PipetteTransfer.HydraTarget reject a wet extract mixture as
-                            // "already lethal", so a balancing mode is the only way to mix dream
-                            // toxin; let our rule take over when its reagent is present. The
-                            // nightmare/fanta blend variants have no balancing counterpart and
-                            // keep winning as usual.
-                        }
-                        else if (!string.IsNullOrEmpty(cur.MainLiquid))
-                        {
-                            var part = Part(source, cur.MainLiquid);
-                            if (part > 0 && (double)part + 1e-09 >= cur.MinShare * total)
-                            {
-                                return; // the built-in mode is still above its own minShare
-                            }
-                        }
-                        else
-                        {
-                            return;
-                        }
-                    }
-                    else if (current != 13)
-                    {
-                        return; // a built-in mode whose rule is not loaded; leave it alone
-                    }
+                    return;
                 }
 
-                RuleInfo best = null;
-                var bestShare = -1.0;
-                for (var i = 0; i < rules.Count; i++)
-                {
-                    var rule = rules[i];
-                    if (!rule.Ours || string.IsNullOrEmpty(rule.MainLiquid))
-                    {
-                        continue;
-                    }
-                    var part = Part(source, rule.MainLiquid);
-                    if (part <= 0)
-                    {
-                        continue;
-                    }
-                    var share = (double)part / total;
-                    if (share + 1e-09 < rule.MinShare)
-                    {
-                        continue;
-                    }
-                    if (best == null || share > bestShare + 1e-09 ||
-                        (Math.Abs(share - bestShare) <= 1e-09 && rule.Priority > best.Priority))
-                    {
-                        best = rule;
-                        bestShare = share;
-                    }
-                }
+                var best = FindBestOurRule(source, total, rules);
                 if (best != null && best.Mode != 0)
                 {
                     __result = best.Mode;
@@ -172,20 +104,65 @@ namespace PipetteVceCompat
 
         // ---------------------------------------------------------------- helpers
 
-        private static int Part(GameItem item, string liquidId)
+        private static bool ShouldOverrideBuiltIn(int current, GameItem source, int total, List<RuleInfo> rules)
         {
-            try
+            if (current == 0 || current == Upstream.WaterMode)
             {
-                if (item == null || string.IsNullOrEmpty(liquidId))
+                return true;
+            }
+            var cur = FindByMode(rules, current);
+            if (cur == null)
+            {
+                // Unknown built-in mode whose rule is not loaded; leave it alone.
+                return false;
+            }
+            if (cur.Ours)
+            {
+                return false;
+            }
+            if (cur.Id != null && cur.Id.StartsWith("blend_", StringComparison.Ordinal))
+            {
+                // blend_dream_cap_extract shares its main liquid with our dream-extract rule,
+                // and its target check rejects wet extract mixtures as already lethal.
+                return true;
+            }
+            if (string.IsNullOrEmpty(cur.MainLiquid))
+            {
+                return false;
+            }
+            var part = Upstream.Part(source, cur.MainLiquid);
+            return !(part > 0 && (double)part + 1e-09 >= cur.MinShare * total);
+        }
+
+        private static RuleInfo FindBestOurRule(GameItem source, int total, List<RuleInfo> rules)
+        {
+            RuleInfo best = null;
+            var bestShare = -1.0;
+            for (var i = 0; i < rules.Count; i++)
+            {
+                var rule = rules[i];
+                if (!rule.Ours || string.IsNullOrEmpty(rule.MainLiquid))
                 {
-                    return 0;
+                    continue;
                 }
-                return item.GetTagReadonly(Liquid.GetCurrentPartFromId(liquidId)).GetInt();
+                var part = Upstream.Part(source, rule.MainLiquid);
+                if (part <= 0)
+                {
+                    continue;
+                }
+                var share = (double)part / total;
+                if (share + 1e-09 < rule.MinShare)
+                {
+                    continue;
+                }
+                if (best == null || share > bestShare + 1e-09 ||
+                    (Math.Abs(share - bestShare) <= 1e-09 && rule.Priority > best.Priority))
+                {
+                    best = rule;
+                    bestShare = share;
+                }
             }
-            catch
-            {
-                return 0;
-            }
+            return best;
         }
 
         private static RuleInfo FindByMode(List<RuleInfo> rules, int mode)
@@ -200,51 +177,29 @@ namespace PipetteVceCompat
             return null;
         }
 
-        /// <summary>
-        /// Snapshot of PenPipette.PipetteRules.Rules (rebuilt when the rule count changes, e.g.
-        /// after the external rules are rescanned once all liquids are registered).
-        /// </summary>
         private static List<RuleInfo> Rules()
         {
-            if (_rulesType == null)
-            {
-                // Everything goes through ModReflect: Pen_mod_pipette is a declared prerequisite
-                // and the game's mod scanner refuses undeclared direct reflection (reflection-
-                // external) in mod assemblies, so no raw System.Reflection calls live here.
-                try
-                {
-                    _rulesType = ModReflect.FindType("PenPipette.PipetteRules");
-                }
-                catch
-                {
-                    _rulesType = null;
-                }
-                if (_rulesType == null)
-                {
-                    return null;
-                }
-            }
-
-            object raw;
-            try
-            {
-                raw = ModReflect.GetStatic(_rulesType, "Rules");
-            }
-            catch
-            {
-                return _rules;
-            }
+            var raw = Upstream.GetPipetteRules();
             var sequence = raw as IEnumerable;
             if (sequence == null)
             {
                 return _rules;
             }
 
-            var count = 0;
-            foreach (var unused in sequence)
+            int count;
+            if (raw is ICollection col)
             {
-                count++;
+                count = col.Count;
             }
+            else
+            {
+                count = 0;
+                foreach (var unused in sequence)
+                {
+                    count++;
+                }
+            }
+
             if (_rules != null && count == _rulesCount)
             {
                 return _rules;

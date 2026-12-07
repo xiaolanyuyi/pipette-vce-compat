@@ -1,6 +1,6 @@
 # 移液枪 × 原版化学扩展 兼容补丁（一键配平版）
 
-MOD ID：`pipette_vce_compat`　版本：**2.1.3**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
+MOD ID：`pipette_vce_compat`　版本：**2.2.0**　游戏版本：**1.0.0.16（VERSION 100-Rev16）**
 适配：**Pen的移液枪 1.2.1**（绑定式操作）+ **原版化学扩展 1.12.0**（2026-12-05 更新）
 
 安装/卸载只需增删本文件夹（已放在 `Probably Stolen\\Mods\\pipette_vce_compat\\`）。
@@ -42,14 +42,14 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.3**　游戏版本：**1.0.0.16�
 
 | 内置模式（绑定的源容器） | 目标里要有 | 配平到 |
 |---|---|---|
-| 酸 | 梦帽+梦魇萃取液 | 原版酸 ≈ 萃取液总量 ×2.5%（梦毒要求 0.5–5%） |
+| 酸 | 梦帽+梦魇萃取液 | 原版酸 = **液总量 ×2.5%**（梦毒催化；VCE 要求总液量 0.5–5%） |
 | 酸 | `vce_alkaloid` 生物碱 | 原版酸 = 生物碱 ×10%（快克因成盐 10:1；含水多也会先加酸，烧干到 ≤1% 后成盐） |
 | 酸 | `vce_water_glass` 水玻璃 | 原版酸 = 水玻璃 ×1（析出硅胶 1:1） |
 | 酸 | 甲苯 + 硝酸 | 原版酸 = 液总量 ×10.5%（TNT 硝化催化；VCE 要求 ≥总液量 10%，多 0.5% 留给整数取整） |
 | 酸 | 乌洛托品 + 硝酸 | 原版酸 = 液总量 ×10.5%（HMX 硝化催化；同一条 10% 门槛） |
-| 酸 | 酒精 + 乙酸 | 原版酸 ≈ 混液总量 ×1%（酯化催化，需已有乙酸） |
+| 酸 | 酒精 + 乙酸 | 原版酸 = **液总量 ×1.2%**（酯化催化；VCE 门槛总液量 ≥1%） |
 | 酸 | 开盖核废料桶的废燃料 | 原版酸 = 废燃料 ×1（溶解） |
-| 酸 | 含淀粉的溶液（糖化） | 原版酸 ≈ (水+淀粉+糖+植物碎屑) ×0.75%（淀粉水解要求 ≥总量0.5%，同时低于酵母安全线 1%） |
+| 酸 | 含淀粉的溶液（糖化） | 原版酸 = **液总量 ×0.75%**（淀粉水解要求 ≥总量 0.5%，同时低于酵母安全线 1%） |
 | 碱 | `vce_quartz` 石英 | 碱 = 石英 ×1（制水玻璃 1:1） |
 | 碱 | `vce_nitric_acid` 硝酸 | 碱 = 硝酸 ×1（中和 1:1） |
 | 碱 | `ia_acetic_acid` 乙酸（无原版酸/硝酸时） | 碱 = 乙酸 ×1（中和 1:1） |
@@ -71,7 +71,8 @@ MOD ID：`pipette_vce_compat`　版本：**2.1.3**　游戏版本：**1.0.0.16�
 
 VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）。水不够时机器只会按剩余水缩量处理，
 盐会一直剩着。用法：**绑定一桶水**（超级枪空枪点水容器，自动进入注水模式）→ **点装有食盐的容器**一次，
-水自动补到食盐的 0.3 倍（向上取整，保证当晚会把盐处理完）；已经够水就不动作。
+水自动补到食盐的 0.3 倍（向上取整，保证当晚会把盐处理完）；已经够水就不动作，源容器倒空后自动解绑。
+鼠标悬停含食盐容器时会直接显示本次补水量与水量变化。
 
 - 只补水、不补盐；电解出来的碱留在容器里不影响判定。
 - 目标容器装不下时按剩余容量截断，倒掉一部分/换大容器后再点一次即可。
@@ -80,15 +81,16 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 ## 启用步骤与日志
 
 1. 启用 `Pen的移液枪`、`原版化学扩展`、本补丁（本补丁声明了这两个前置）。
-2. 启动游戏时日志会先出现 `[pipette-vce-compat] init pipette_vce_compat v2.1.3` 和
+2. 启动游戏时日志会先出现 `init pipette_vce_compat v2.2.0` 和
    `enabled (guard will hook after the game finishes loading mods)`——这是正常的：游戏加载器在调用模组
    `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，而跨模组反射（ModReflect）要求已登记，所以桶守卫会等到
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。
-3. 进入游戏（读档或新游戏）后，日志应出现：
-   - `[pipette-vce-compat] hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
-   - `[pipette-vce-compat] hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
-   - `[pipette-vce-compat] hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
-   - `[pipette-vce-compat] hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
+3. 进入游戏（读档或新游戏）后，日志应出现 5 行 `hooked ...`：
+   - `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
+   - `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
+   - `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
+   - `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
+   - `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
    - `pipette rules loaded: 21`（移液枪 1.2.1 内置 14 + 本补丁 7 个模式）
    - 注意：1.2.1 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，看不到那 12 行是正常的
 4. 如果**整局游戏都没有** `hooked ...` 这一行，说明桶守卫没装上（配平规则不受影响），请把日志发出来；

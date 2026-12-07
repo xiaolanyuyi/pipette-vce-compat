@@ -1,5 +1,22 @@
 # 更新记录
 
+## 2.2.0 — 2026-12-07（代码从头重构 + 盐水悬停预览/自动解绑 + 5 处总液量催化酸统一为 `balance`）
+
+- **C# 兼容层从头重构**：
+  - 抽取统一跨模组桥接与标签/本地化工具模块 `Upstream.cs`（严格 100% 走 `ModReflect`，零 `System.Reflection` 调用），消除 `Part` / `SetPart` 等跨文件重复代码与硬编码模式常量（水模式改由 `HydraMode.Water` 动态读取）。
+  - 核废料桶 `OpenedBarrelGuard`（原 `PipetteOpenedBarrelGuard.cs`）优先调用 VCE 的 `Barrel.CanLeave`（若不可解析再降级到本地镜像）。
+  - `BrineTopup` 抽取纯计算结构 `BrinePlan`；`PourAmount` 仅在找不到上游方法时永久降级，瞬时异常仅本次回退到本地倒液。
+  - `OnDisable()` 完整重置所有静态缓存（`Patches`、`HydraCompat`、`Upstream`）。
+- **新增：电解盐水悬停预览与空源自动解绑**：
+  - 新增 `PenPipette.WaterTransfer.Describe` Prefix：绑定水容器后鼠标悬停含食盐容器，直接显示本次补水量及水量变化（或已配平/满容/低含水提示），不再显示"不可用"。
+  - `TryTransferPrefix` 现在会写回 `amount`、`targetBeforeGrade` / `targetAfterGrade` 与 `WaterTransfer.Result.Applied`，源容器倒空后自动触发移液枪常规解绑。
+  - 新增 4 个本地化键：`vce_brine_preview`、`vce_brine_already_enough`、`vce_brine_target_full`、`vce_brine_source_low`。
+- **修复：其余 3 处按总液量判定的催化酸全部改用 `balance`**（与 TNT/HMX 一致，稀释溶液不再加酸不足）：
+  - `vce_balance_dream_toxin`：`balanceRatio: 0.025`（VCE `ToxinReaction` 要求总液量 0.5–5%）。
+  - `vce_balance_ester_catalyst`：`balanceRatio: 0.012`（VCE `FlavorChemistry` 门槛为总液量 ≥ 1%）。
+  - `vce_balance_starch_acid`：`balanceRatio: 0.0075`（VCE `Fermentation.Hydrolyze` 门槛 ≥ 0.5%，酵母耐受上限 1%）。
+- 自检日志新增第 5 行 `hooked PenPipette.WaterTransfer.Describe (brine water preview)`。
+
 ## 2.1.4 — 2026-12-05（适配 VCE 1.12.0 新增的 HMX 支线）
 
 VCE 1.12.0 新增「乌洛托品 → HMX」火药支线，三步都可用超级移液枪配平（纯 JSON 规则，无 DLL 变更）：

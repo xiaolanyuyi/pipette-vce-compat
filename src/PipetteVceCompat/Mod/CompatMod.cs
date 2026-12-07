@@ -6,14 +6,11 @@ namespace PipetteVceCompat
     /// <summary>
     /// Carrier mod for the pipette x Vanilla Chem Ext compatibility patch.
     /// The carrier DLL is required because the game's ModLoader only loads
-    /// assembly-bearing mods; all rule data lives in PipetteReactions.json next to it.
+    /// assembly-bearing mods; rule data lives in PipetteReactions.json next to it.
     ///
-    /// The opened-barrel guard needs to patch PenPipette.PipetteTransfer.OnTarget through
-    /// ModReflect, and ModReflect resolves the calling mod from ModLoader.Mods. But the
-    /// loader calls IMod.OnEnable BEFORE it registers the mod in ModLoader.Mods, so at
-    /// OnEnable time our own mod id is not resolvable yet and ModReflect refuses the
-    /// cross-mod lookup. We therefore retry on the first game hook that fires after all
-    /// mods are registered (assets loaded / save loaded / new game started).
+    /// ModReflect resolves the calling mod from ModLoader.Mods, which is populated
+    /// right after IMod.OnEnable returns. Startup hooks are therefore attached on
+    /// OnEnable and detached as soon as all prerequisite types are resolvable.
     /// </summary>
     public sealed class CompatMod : IMod
     {
@@ -25,6 +22,7 @@ namespace PipetteVceCompat
 
         public void Init(ModManifest manifest)
         {
+            Log.Init(manifest);
             Log.Info("init " + manifest.ID + " v" + manifest.ModVersion);
         }
 
@@ -37,7 +35,6 @@ namespace PipetteVceCompat
                     Log.Info("enabled");
                     return;
                 }
-                // Startup path: the mod list is not registered yet, wait for a later hook.
                 AttachHooks();
                 Log.Info("enabled (guard will hook after the game finishes loading mods)");
             }
@@ -54,6 +51,9 @@ namespace PipetteVceCompat
                 DetachHooks();
                 new Harmony(HarmonyId).UnpatchAll(HarmonyId);
                 Patches.Reset();
+                HydraCompat.Reset();
+                Upstream.Reset();
+                warnedNotReady = false;
                 Log.Info("disabled");
             }
             catch (Exception e)
@@ -86,20 +86,9 @@ namespace PipetteVceCompat
             ModHook.OnNewGameStarted -= OnNewGameStarted;
         }
 
-        private static void OnModAssetsLoaded(LoadedMod mod)
-        {
-            TryReady();
-        }
-
-        private static void OnGameReady()
-        {
-            TryReady();
-        }
-
-        private static void OnNewGameStarted(string scenarioId)
-        {
-            TryReady();
-        }
+        private static void OnModAssetsLoaded(LoadedMod mod) => TryReady();
+        private static void OnGameReady() => TryReady();
+        private static void OnNewGameStarted(string scenarioId) => TryReady();
 
         private static void TryReady()
         {
@@ -137,117 +126,105 @@ namespace PipetteVceCompat
             Applied = false;
         }
 
-        /// <returns>true when the guard is in place (or there is nothing to patch).</returns>
         internal static bool Apply()
         {
             if (Applied)
             {
                 return true;
             }
-            var harmony = new Harmony(CompatMod.HarmonyId);
 
-            // Cross-mod reflection goes through ModReflect (the target mod is listed in
-            // <Prerequisites>, no capability needed). ModReflect only works once this mod
-            // is registered in ModLoader.Mods, hence the deferred retry in CompatMod.
-            Type type;
+            Type transferType;
             try
             {
-                type = ModReflect.FindType("PenPipette.PipetteTransfer");
+                transferType = ModReflect.FindType("PenPipette.PipetteTransfer");
             }
             catch (Exception e)
             {
                 Log.Warn("ModReflect lookup failed: " + e.Message);
                 return false;
             }
-            if (type == null)
+            if (transferType == null)
             {
                 return false;
             }
 
-            var target = ModReflect.Target(type, "OnTarget", new[] { typeof(GameItem), typeof(GameItem) });
+            var harmony = new Harmony(CompatMod.HarmonyId);
+            var target = ModReflect.Target(transferType, "OnTarget", new[] { typeof(GameItem), typeof(GameItem) });
             harmony.Patch(
                 target,
                 new HarmonyMethod(AccessTools.Method(typeof(OpenedBarrelGuard), "Prefix")),
                 new HarmonyMethod(AccessTools.Method(typeof(OpenedBarrelGuard), "Postfix")));
-            Log.Info("hooked " + type.FullName + ".OnTarget (opened-barrel containment)");
+            Log.Info("hooked " + transferType.FullName + ".OnTarget (opened-barrel containment)");
 
-            // Pipette 1.2.1 additions: keep our VCE modes detectable, and keep the opened barrel
-            // from being bound as a hydra source. Both are optional so a future pipette update
-            // cannot take the rest of the patch down with them.
-            PatchHydraDetect(harmony);
-            PatchBindingGuard(harmony);
-            PatchBrineTopup(harmony);
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.HydraMode",
+                "Detect",
+                new[] { typeof(GameItem) },
+                prefix: null,
+                postfix: new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "DetectPostfix")),
+                label: "VCE reagent detection",
+                fallbackNote: "VCE reagent detection falls back to the pipette mod");
+
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.PipetteBinding",
+                "TryBind",
+                new[] { typeof(GameItem), typeof(GameItem) },
+                prefix: new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "TryBindPrefix")),
+                postfix: null,
+                label: "opened-barrel bind guard",
+                fallbackNote: "opened-barrel bind guard inactive");
+
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.WaterTransfer",
+                "TryTransfer",
+                signature: null,
+                prefix: new HarmonyMethod(AccessTools.Method(typeof(BrineTopup), "TryTransferPrefix")),
+                postfix: null,
+                label: "brine water top-up",
+                fallbackNote: "brine water top-up inactive");
+
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.WaterTransfer",
+                "Describe",
+                new[] { typeof(GameItem), typeof(GameItem) },
+                prefix: new HarmonyMethod(AccessTools.Method(typeof(BrineTopup), "DescribePrefix")),
+                postfix: null,
+                label: "brine water preview",
+                fallbackNote: "brine water preview inactive");
 
             Applied = true;
             return true;
         }
 
-        private static void PatchHydraDetect(Harmony harmony)
+        private static void TryOptionalPatch(
+            Harmony harmony,
+            string typeName,
+            string methodName,
+            Type[] signature,
+            HarmonyMethod prefix,
+            HarmonyMethod postfix,
+            string label,
+            string fallbackNote)
         {
             try
             {
-                var hydraType = ModReflect.FindType("PenPipette.HydraMode");
-                if (hydraType == null)
+                var type = ModReflect.FindType(typeName);
+                if (type == null)
                 {
-                    Log.Warn("PenPipette.HydraMode not found; VCE reagent detection falls back to the pipette mod");
+                    Log.Warn(typeName + " not found; " + fallbackNote);
                     return;
                 }
-                var detect = ModReflect.Target(hydraType, "Detect", new[] { typeof(GameItem) });
-                harmony.Patch(
-                    detect,
-                    null,
-                    new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "DetectPostfix")));
-                Log.Info("hooked " + hydraType.FullName + ".Detect (VCE reagent detection)");
+                var target = ModReflect.Target(type, methodName, signature);
+                harmony.Patch(target, prefix, postfix);
+                Log.Info("hooked " + type.FullName + "." + methodName + " (" + label + ")");
             }
             catch (Exception e)
             {
-                Log.Warn("could not hook PenPipette.HydraMode.Detect: " + e.Message);
-            }
-        }
-
-        private static void PatchBrineTopup(Harmony harmony)
-        {
-            try
-            {
-                var waterTransferType = ModReflect.FindType("PenPipette.WaterTransfer");
-                if (waterTransferType == null)
-                {
-                    Log.Warn("PenPipette.WaterTransfer not found; brine water top-up inactive");
-                    return;
-                }
-                var tryTransfer = ModReflect.Target(waterTransferType, "TryTransfer");
-                harmony.Patch(
-                    tryTransfer,
-                    new HarmonyMethod(AccessTools.Method(typeof(BrineTopup), "TryTransferPrefix")),
-                    null);
-                Log.Info("hooked " + waterTransferType.FullName + ".TryTransfer (brine water top-up)");
-            }
-            catch (Exception e)
-            {
-                Log.Warn("could not hook PenPipette.WaterTransfer.TryTransfer: " + e.Message);
-            }
-        }
-
-        private static void PatchBindingGuard(Harmony harmony)
-        {
-            try
-            {
-                var bindingType = ModReflect.FindType("PenPipette.PipetteBinding");
-                if (bindingType == null)
-                {
-                    Log.Warn("PenPipette.PipetteBinding not found; opened-barrel bind guard inactive");
-                    return;
-                }
-                var tryBind = ModReflect.Target(bindingType, "TryBind", new[] { typeof(GameItem), typeof(GameItem) });
-                harmony.Patch(
-                    tryBind,
-                    new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "TryBindPrefix")),
-                    null);
-                Log.Info("hooked " + bindingType.FullName + ".TryBind (opened-barrel bind guard)");
-            }
-            catch (Exception e)
-            {
-                Log.Warn("could not hook PenPipette.PipetteBinding.TryBind: " + e.Message);
+                Log.Warn("could not hook " + typeName + "." + methodName + ": " + e.Message);
             }
         }
     }
@@ -255,20 +232,42 @@ namespace PipetteVceCompat
     internal static class Log
     {
         private const string Tag = "[pipette-vce-compat] ";
+        private static ModLog _modLog;
+
+        public static void Init(ModManifest manifest)
+        {
+            _modLog = manifest != null ? new ModLog(manifest) : null;
+        }
 
         public static void Info(string message)
         {
+            if (_modLog != null)
+            {
+                _modLog.Log(message);
+                return;
+            }
             UnityEngine.Debug.Log(Tag + message);
         }
 
         public static void Warn(string message)
         {
+            if (_modLog != null)
+            {
+                _modLog.Warning(message);
+                return;
+            }
             UnityEngine.Debug.LogWarning(Tag + message);
         }
 
         public static void Error(string message, Exception e)
         {
-            UnityEngine.Debug.LogError(Tag + message + " :: " + (e == null ? "?" : e.ToString()));
+            var text = message + " :: " + (e == null ? "?" : e.ToString());
+            if (_modLog != null)
+            {
+                _modLog.Error(text);
+                return;
+            }
+            UnityEngine.Debug.LogError(Tag + text);
         }
     }
 }

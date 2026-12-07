@@ -20,16 +20,15 @@
 [*]梦帽萃取液 ↔ 梦魇帽萃取液（1:1，梦魔菌毒素）
 [*]水玻璃 → 放射性液体玻璃固化（1:1）
 [*]乙酸乙酯 → 钚萃取（裂变产物 1:2）
-[*]原版酸 → 梦毒 / 硝化 / 酯化的催化酸比例、快克因成盐（生物碱 10:1）、析出硅胶、核废料溶解
-（其中 TNT / HMX 的硝化催化酸按[b]容器总液量的 10.5%[/b] 配平——VCE 的门槛是总液量 10%，含稀释硝酸带进来的水；旧版按甲苯算会加酸不足）
-[*]原版酸 → 含淀粉溶液糖化（酸 ≈ (水+淀粉+糖+植物碎屑) ×0.75%，淀粉水解要求 ≥总量 0.5%）
+[*]原版酸 → 梦毒（液总量 2.5%） / 硝化（液总量 10.5%） / 酯化（液总量 1.2%） / 淀粉糖化（液总量 0.75%）催化酸，以及快克因成盐（生物碱 10:1）、析出硅胶、核废料溶解
+（全部 5 处按[b]容器总液量[/b]判定的催化酸均按真实总液量 balance 配平，稀释溶液不再加酸不足）
 [*]原版碱 → 制水玻璃、中和硝酸 / 乙酸
 [*]酒精 → 辣椒素辣酯（辣椒素 1:4）
 [*]还原剂 → 溶解钚（1:10）
 [/list]
 
 [h3]2. 电解盐水自动补水（10 盐 : 3 水）[/h3]
-VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量处理，盐会剩着。现在用超级移液枪[b]绑定一桶水[/b]（空枪点水容器，自动进入注水模式），再[b]点装食盐的容器一次[/b]，水就自动补到食盐量的 0.3 倍（向上取整，保证当晚会把盐处理完）；已经够水就不动作，只补水不动盐，电解产生的碱留在容器里也不影响判定。普通移液枪与注水模式原有的“水质混合”行为完全不变（只有目标含食盐时才由本补丁接管）。
+VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量处理，盐会剩着。现在用超级移液枪[b]绑定一桶水[/b]（空枪点水容器，自动进入注水模式），再[b]点装食盐的容器一次[/b]，水就自动补到食盐量的 0.3 倍（向上取整，保证当晚会把盐处理完）；已经够水就不动作，源容器倒空后自动解绑，悬停盐水容器也会直接显示本次补水量预览。只补水不动盐，电解产生的碱留在容器里也不影响判定。普通移液枪与注水模式原有的“水质混合”行为完全不变（只有目标含食盐时才由本补丁接管）。
 
 [h3]3. 修复核废料桶漏洞[/h3]
 撬开的核废料桶里的放射液（废燃料 / 溶解钚 / 裂变产物）不能再被移液枪吸走：普通枪的吸取会被还原，超级枪也不能把桶绑成源容器；往桶里倒试剂不受影响，溶解、还原、萃取、固化流程照常。
@@ -53,7 +52,7 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量
 [*]原版化学扩展：1.12.0
 [/list]
 两个前置模组更新后，如果移液枪改了交互入口或模式判定，对应补丁会自动跳过（日志有 Warn），配平规则本身不受影响。
-自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 4 行 `[pipette-vce-compat] hooked ...`。
+自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 5 行 `hooked ...`（含盐水悬停预览）。
 
 [h2]—— 说明 / 源码 / 更新记录 ——[/h2]
 [list]
@@ -67,10 +66,9 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量
 
 [list]
 [*][b]One-click ratio balancing (22 rules)[/b]: bind a reagent container with the super pipette, then click the target once; it tops the reagent up to the recipe's stoichiometric ratio and does nothing when already balanced. (Pipette 1.2.1's binding flow: click a container to bind it as the source, click the target to balance; click the source again to unbind.) The reaction itself is still done by Vanilla Chemistry Expansion's own per-second/night tick.
-[*][b]Starch hydrolysis[/b]: acid is topped up to about 0.75% of (water+starch+sugar+plant matter) when starch is present, satisfying VCE's ≥0.5% requirement.
-[*][b]Nitration catalyst acid[/b] (TNT and HMX): topped up to 10.5% of the container's [b]total[/b] liquid volume (VCE checks acid ≥10% of everything in the container, water included), so diluted nitric acid no longer leaves the mix short.
+[*][b]Total-volume catalyst acids[/b] (dream toxin 2.5%, TNT/HMX nitration 10.5%, esterification 1.2%, starch hydrolysis 0.75%): all 5 total-volume acid catalysts now use built-in `balance` against the container's [b]total[/b] liquid volume, so diluted solutions no longer fall short.
 [*][b]HMX chain[/b] (new in VCE 1.12.0): acetic acid = toluene x1/2 for the urotropine precursor (needs <= -10 C), nitric acid = urotropine x3 for the HMX nitration, then catalyst acid = 10.5% of the total liquid.
-[*][b]Brine electrolysis top-up[/b]: bind a water container with the super pipette, click the salt container once - water is topped up to 0.3x the salt (10 salt : 3 water) for VCE's electrolyzer. Water only, never salt; the regular water-purity blending is untouched.
+[*][b]Brine electrolysis top-up[/b]: bind a water container with the super pipette, click the salt container once - water is topped up to 0.3x the salt (10 salt : 3 water) with live hover preview and automatic unbind when the water source empties. Water only, never salt; the regular water-purity blending is untouched.
 [*][b]Nuclear barrel guard[/b]: radioactive liquids can no longer be sucked out of an opened nuclear waste barrel, and the barrel can no longer be bound as a super-pipette source; pouring reagents in still works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
 [*]Game 1.0.0.16; Pipette 1.2.1; Vanilla Chem Ext 1.12.0. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].

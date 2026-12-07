@@ -15,16 +15,20 @@ vce_stage_balance_urotropine,Top up acetic acid to 1/2 of the toluene (urotropin
 vce_stage_balance_extract,Top up dream cap extract to 1:1 with nightmare extract
 vce_stage_balance_vitrify,Top up water glass to 1x the radioactive liquids
 vce_stage_balance_extractant,Top up ethyl acetate to 2x the fission products
-vce_stage_balance_dream_toxin,Top up vanilla acid to about 2.5 pct of the extracts (dream toxin needs 0.5-5 pct)
+vce_stage_balance_dream_toxin,Top up vanilla acid to 2.5 pct of the total liquid (dream toxin needs 0.5-5 pct)
 vce_stage_balance_crackine,Top up vanilla acid to 10 pct of the alkaloid
 vce_stage_balance_water_glass,Top up vanilla acid to 1x the water glass
 vce_stage_balance_tnt_catalyst,Top up vanilla acid to 10.5 pct of the total liquid (nitration catalyst; VCE needs 10 pct)
 vce_stage_balance_hmx_catalyst,Top up vanilla acid to 10.5 pct of the total liquid (HMX nitration catalyst; VCE needs 10 pct)
-vce_stage_balance_ester_catalyst,Top up vanilla acid to about 1 pct of the mix (esterification catalyst)
+vce_stage_balance_ester_catalyst,Top up vanilla acid to 1.2 pct of the total liquid (esterification catalyst; VCE needs 1 pct)
 vce_stage_balance_barrel_acid,Top up vanilla acid to 1x the spent fuel (dissolving)
 vce_stage_balance_quartz,Top up base to 1x the quartz (water glass)
 vce_stage_balance_neutralize_nitric,Top up base to 1:1 with the nitric acid
 vce_stage_balance_neutralize_acetic,Top up base to 1:1 with the acetic acid
 vce_stage_balance_lantern,Top up alcohol to 4x the capsaicin
 vce_stage_balance_reductant,Top up reducing agent to 10x the dissolved plutonium
-vce_stage_balance_starch_acid,Starch hydrolysis - acid balancing
+vce_stage_balance_starch_acid,Top up vanilla acid to 0.75 pct of the total liquid (starch hydrolysis; VCE needs 0.5 pct, yeast max 1 pct)
+vce_brine_preview,Brine top-up: pour {0} (water {1} -> {2}, 10 salt : 3 water)
+vce_brine_already_enough,Brine already balanced (10 salt : 3 water)
+vce_brine_target_full,Target container is full
+vce_brine_source_low,Bound source is under 50 pct water; skipped

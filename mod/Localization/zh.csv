@@ -15,16 +15,20 @@ vce_stage_balance_urotropine,补乙酸到甲苯的 1/2（乌洛托品前体；�
 vce_stage_balance_extract,补梦帽萃取液到与梦魇帽萃取液 1:1
 vce_stage_balance_vitrify,补水玻璃到放射性液体总量的 1 倍（玻璃固化）
 vce_stage_balance_extractant,补乙酸乙酯到裂变产物的 2 倍
-vce_stage_balance_dream_toxin,补原版酸到萃取液总量的约 2.5%（梦毒要求 0.5–5%）
+vce_stage_balance_dream_toxin,补原版酸到液总量的 2.5%（梦毒要求 0.5–5%）
 vce_stage_balance_crackine,补原版酸到生物碱的 10%（快克因成盐）
 vce_stage_balance_water_glass,补原版酸到水玻璃的 1 倍（析出硅胶）
 vce_stage_balance_tnt_catalyst,补原版酸到液总量的 10.5%（硝化催化；VCE 门槛 10%）
 vce_stage_balance_hmx_catalyst,补原版酸到液总量的 10.5%（HMX 硝化催化；VCE 门槛 10%）
-vce_stage_balance_ester_catalyst,补原版酸到混液总量的约 1%（酯化催化）
+vce_stage_balance_ester_catalyst,补原版酸到液总量的 1.2%（酯化催化；VCE 门槛 1%）
 vce_stage_balance_barrel_acid,补原版酸到废燃料的 1 倍（溶解）
 vce_stage_balance_quartz,补碱到石英的 1 倍（制水玻璃）
 vce_stage_balance_neutralize_nitric,补碱到与硝酸 1:1（中和）
 vce_stage_balance_neutralize_acetic,补碱到与乙酸 1:1（中和）
 vce_stage_balance_lantern,补酒精到辣椒素的 4 倍（辣酯）
 vce_stage_balance_reductant,补还原剂到溶解钚的 10 倍
-vce_stage_balance_starch_acid,糖化加酸·淀粉水解配平
+vce_stage_balance_starch_acid,补原版酸到液总量的 0.75%（淀粉糖化；VCE 门槛 0.5%，酵母上限 1%）
+vce_brine_preview,电解盐水补水：注入 {0}（水 {1} → {2}，10 盐 : 3 水）
+vce_brine_already_enough,电解盐水已配平（10 盐 : 3 水），无需补水
+vce_brine_target_full,目标容器已满，无法补水
+vce_brine_source_low,源容器含水不足 50%，跳过盐水补水

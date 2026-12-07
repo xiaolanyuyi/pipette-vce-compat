@@ -237,28 +237,13 @@
       "addStage": {
         "id": "vce_balance_dream_toxin",
         "labelKey": "vce_stage_balance_dream_toxin",
-        "kind": "topup",
+        "kind": "balance",
         "conversion": false,
-        "substrate": {
-          "liquid": "dream_cap_extract",
-          "locations": [
-            "target"
-          ]
-        },
-        "catalytic": {
-          "liquid": "acid",
-          "locations": [
-            "pipette"
-          ]
-        },
-        "catalyticFullAt": 0.02564,
-        "additionalSubstrates": [
-          {
-            "liquid": "nightmare_extract",
-            "locations": [
-              "target"
-            ]
-          }
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.025,
+        "requiresAny": [
+          "dream_cap_extract",
+          "nightmare_extract"
         ]
       }
     },
@@ -341,22 +326,12 @@
       "addStage": {
         "id": "vce_balance_ester_catalyst",
         "labelKey": "vce_stage_balance_ester_catalyst",
-        "kind": "topup",
+        "kind": "balance",
         "conversion": false,
-        "substrate": {
-          "liquid": "alcohol",
-          "locations": [
-            "target"
-          ]
-        },
-        "catalytic": {
-          "liquid": "acid",
-          "locations": [
-            "pipette"
-          ]
-        },
-        "catalyticFullAt": 0.0203,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.012,
         "requiresAny": [
+          "alcohol",
           "ia_acetic_acid"
         ]
       }
@@ -502,44 +477,13 @@
       "addStage": {
         "id": "vce_balance_starch_acid",
         "labelKey": "vce_stage_balance_starch_acid",
-        "kind": "topup",
+        "kind": "balance",
         "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.0075,
         "requiresAny": [
           "starch"
-        ],
-        "substrate": {
-          "liquid": "water",
-          "locations": [
-            "target"
-          ]
-        },
-        "additionalSubstrates": [
-          {
-            "liquid": "starch",
-            "locations": [
-              "target"
-            ]
-          },
-          {
-            "liquid": "sugar",
-            "locations": [
-              "target"
-            ]
-          },
-          {
-            "liquid": "plant_matter",
-            "locations": [
-              "target"
-            ]
-          }
-        ],
-        "catalytic": {
-          "liquid": "acid",
-          "locations": [
-            "pipette"
-          ]
-        },
-        "catalyticFullAt": 0.0075
+        ]
       }
     },
     {
