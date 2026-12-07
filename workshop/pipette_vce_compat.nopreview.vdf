@@ -6,5 +6,5 @@
 	"visibility"	"0"
 	"title"		"移液枪 × 原版化学扩展 兼容补丁 / Pipette × Vanilla Chem Ext Compat"
 	"description"	"一键配平兼容补丁。需要 Pen的移液枪 + 原版化学扩展；详见创意工坊页面。"
-	"changenote"		"v2.2.0 从头重构 C# 兼容层（符合 2026-12-10 新扫描器规范 + ModLog）；新增电解盐水悬停预览与空源自动解绑；梦毒/酯化/淀粉糖化催化酸统一改为按总液量 balance 配平"
+	"changenote"		"v2.2.1 manifest.xml 的 GameVersions 补充 0.46D（同时保留 1.0.0），消除正式版（非测试版）玩家的版本不匹配提示；无代码与规则变更"
 }
