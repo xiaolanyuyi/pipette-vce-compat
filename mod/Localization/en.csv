@@ -32,3 +32,17 @@ vce_brine_preview,Brine top-up: pour {0} (water {1} -> {2}, 10 salt : 3 water)
 vce_brine_already_enough,Brine already balanced (10 salt : 3 water)
 vce_brine_target_full,Target container is full
 vce_brine_source_low,Bound source is under 50 pct water; skipped
+vce_cfg_instant_label,Instant reactions mode (restart required)
+vce_cfg_instant_tooltip,"OFF (default): one-click ratio balancing (keeps VCE reaction speed). ON: super pipette performs VCE reactions instantly on click."
+vce_stage_purify_base,Causticize base (remove contaminant 1:1)
+vce_stage_defluorinate_acid,Defluorinate acid (remove contaminant 4:1 >= 100 C)
+vce_stage_nitrate_toluene,Nitrate toluene to TNT (>= 50 C)
+vce_stage_esterify_alcohol,Esterify alcohol to ethyl acetate (60-75 C)
+vce_stage_silica_gel_precipitate,Precipitate silica gel from water glass
+vce_stage_make_water_glass,Make water glass from quartz (>= 120 C)
+vce_stage_neutralize_nitric,Neutralize nitric acid with base
+vce_stage_neutralize_acetic,Neutralize acetic acid with base
+vce_stage_crackine_salt,Convert alkaloid to crackine powder (>= 100 C)
+vce_stage_lantern_ester,React capsaicin with alcohol (>= 50 C)
+vce_stage_make_urotropine,Synthesize urotropine from toluene + acetic (<= -10 C)
+vce_stage_nitrate_hmx,Nitrate urotropine to HMX (>= 50 C)

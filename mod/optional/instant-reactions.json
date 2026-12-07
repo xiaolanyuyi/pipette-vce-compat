@@ -151,9 +151,131 @@
           }
         }
       ]
+    },
+    {
+      "id": "dream_cap_extract",
+      "implementation": "custom",
+      "detect": "share",
+      "labelKey": "vce_mode_dream_extract",
+      "mainLiquid": "dream_cap_extract",
+      "priority": 65,
+      "minShare": 0.2,
+      "stages": [
+        {
+          "id": "vce_balance_extract",
+          "labelKey": "vce_stage_balance_extract",
+          "kind": "topup",
+          "conversion": false,
+          "substrate": {
+            "liquid": "nightmare_extract",
+            "locations": [
+              "target"
+            ]
+          },
+          "catalytic": {
+            "liquid": "dream_cap_extract",
+            "locations": [
+              "pipette"
+            ]
+          },
+          "catalyticFullAt": 1
+        }
+      ]
+    },
+    {
+      "id": "vce_water_glass",
+      "implementation": "custom",
+      "detect": "share",
+      "labelKey": "vce_mode_water_glass",
+      "mainLiquid": "vce_water_glass",
+      "priority": 65,
+      "minShare": 0.3,
+      "stages": [
+        {
+          "id": "vce_balance_vitrify",
+          "labelKey": "vce_stage_balance_vitrify",
+          "kind": "topup",
+          "conversion": false,
+          "substrate": {
+            "liquid": "nc_spent_fuel",
+            "locations": [
+              "target"
+            ]
+          },
+          "catalytic": {
+            "liquid": "vce_water_glass",
+            "locations": [
+              "pipette"
+            ]
+          },
+          "catalyticFullAt": 1,
+          "additionalSubstrates": [
+            {
+              "liquid": "nc_pu_dissolved",
+              "locations": [
+                "target"
+              ]
+            },
+            {
+              "liquid": "nc_fission_products",
+              "locations": [
+                "target"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ia_ethyl_acetate",
+      "implementation": "custom",
+      "detect": "share",
+      "labelKey": "vce_mode_ethyl_acetate",
+      "mainLiquid": "ia_ethyl_acetate",
+      "priority": 65,
+      "minShare": 0.25,
+      "stages": [
+        {
+          "id": "vce_balance_extractant",
+          "labelKey": "vce_stage_balance_extractant",
+          "kind": "topup",
+          "conversion": false,
+          "substrate": {
+            "liquid": "nc_fission_products",
+            "locations": [
+              "target"
+            ]
+          },
+          "catalytic": {
+            "liquid": "ia_ethyl_acetate",
+            "locations": [
+              "pipette"
+            ]
+          },
+          "catalyticFullAt": 2,
+          "requiresAny": [
+            "nc_pu_dissolved"
+          ]
+        }
+      ]
     }
   ],
   "patches": [
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_dream_toxin",
+        "labelKey": "vce_stage_balance_dream_toxin",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.025,
+        "requiresAny": [
+          "dream_cap_extract",
+          "nightmare_extract"
+        ]
+      }
+    },
     {
       "mode": "acid",
       "addStage": {
@@ -180,6 +302,118 @@
           "vce_silica_gel": 1,
           "debris": 1
         }
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_crackine_salt",
+        "labelKey": "vce_stage_crackine_salt",
+        "kind": "reaction",
+        "substrate": {
+          "liquid": "vce_alkaloid",
+          "locations": [
+            "target"
+          ]
+        },
+        "reagent": {
+          "liquid": "acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "temperatureMin": 100,
+        "forbidOver": {
+          "water": 0.01
+        },
+        "consume": {
+          "target.vce_alkaloid": 10,
+          "pipette.acid": 1
+        },
+        "produce": {
+          "vce_crackine_powder": 10
+        }
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_tnt_catalyst",
+        "labelKey": "vce_stage_balance_tnt_catalyst",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.105,
+        "requiresAny": [
+          "vce_toluene"
+        ]
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_hmx_catalyst",
+        "labelKey": "vce_stage_balance_hmx_catalyst",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.105,
+        "requiresAny": [
+          "vce_urotropine"
+        ]
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_ester_catalyst",
+        "labelKey": "vce_stage_balance_ester_catalyst",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.012,
+        "requiresAny": [
+          "alcohol"
+        ],
+        "forbidOver": {
+          "vce_capsaicin": 0
+        }
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_barrel_acid",
+        "labelKey": "vce_stage_balance_barrel_acid",
+        "kind": "topup",
+        "conversion": false,
+        "substrate": {
+          "liquid": "nc_spent_fuel",
+          "locations": [
+            "target"
+          ]
+        },
+        "catalytic": {
+          "liquid": "acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "catalyticFullAt": 1
+      }
+    },
+    {
+      "mode": "acid",
+      "addStage": {
+        "id": "vce_balance_starch_acid",
+        "labelKey": "vce_stage_balance_starch_acid",
+        "kind": "balance",
+        "conversion": false,
+        "balanceLiquid": "acid",
+        "balanceRatio": 0.0075,
+        "requiresAny": [
+          "starch"
+        ]
       }
     },
     {
@@ -263,37 +497,6 @@
       }
     },
     {
-      "mode": "acid",
-      "addStage": {
-        "id": "vce_crackine_salt",
-        "labelKey": "vce_stage_crackine_salt",
-        "kind": "reaction",
-        "substrate": {
-          "liquid": "vce_alkaloid",
-          "locations": [
-            "target"
-          ]
-        },
-        "reagent": {
-          "liquid": "acid",
-          "locations": [
-            "pipette"
-          ]
-        },
-        "temperatureMin": 100,
-        "forbidOver": {
-          "water": 0.01
-        },
-        "consume": {
-          "target.vce_alkaloid": 10,
-          "pipette.acid": 1
-        },
-        "produce": {
-          "vce_crackine_powder": 10
-        }
-      }
-    },
-    {
       "mode": "alcohol",
       "addStage": {
         "id": "vce_lantern_ester",
@@ -312,9 +515,6 @@
           ]
         },
         "temperatureMin": 50,
-        "requires": {
-          "alcohol": 0.8
-        },
         "consume": {
           "target.vce_capsaicin": 1,
           "pipette.alcohol": 0.1
@@ -325,48 +525,87 @@
       }
     },
     {
-      "mode": "acid",
+      "mode": "reducing",
       "addStage": {
-        "id": "vce_balance_starch_acid",
-        "labelKey": "vce_stage_balance_starch_acid",
+        "id": "vce_balance_reductant",
+        "labelKey": "vce_stage_balance_reductant",
         "kind": "topup",
         "conversion": false,
-        "requiresAny": [
-          "starch"
-        ],
         "substrate": {
-          "liquid": "water",
+          "liquid": "nc_pu_dissolved",
           "locations": [
             "target"
           ]
         },
-        "additionalSubstrates": [
-          {
-            "liquid": "starch",
-            "locations": [
-              "target"
-            ]
-          },
-          {
-            "liquid": "sugar",
-            "locations": [
-              "target"
-            ]
-          },
-          {
-            "liquid": "plant_matter",
-            "locations": [
-              "target"
-            ]
-          }
-        ],
         "catalytic": {
-          "liquid": "acid",
+          "liquid": "reducing_agent",
           "locations": [
             "pipette"
           ]
         },
-        "catalyticFullAt": 0.0075
+        "catalyticFullAt": 10
+      }
+    },
+    {
+      "mode": "vce_nitric_acid",
+      "addStage": {
+        "id": "vce_nitrate_hmx",
+        "labelKey": "vce_stage_nitrate_hmx",
+        "kind": "reaction",
+        "substrate": {
+          "liquid": "vce_urotropine",
+          "locations": [
+            "target"
+          ]
+        },
+        "reagent": {
+          "liquid": "vce_nitric_acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "requires": {
+          "acid": 0.1
+        },
+        "temperatureMin": 50,
+        "consume": {
+          "target.vce_urotropine": 1,
+          "pipette.vce_nitric_acid": 3
+        },
+        "produce": {
+          "vce_hmx": 1
+        }
+      }
+    },
+    {
+      "mode": "ia_acetic_acid",
+      "addStage": {
+        "id": "vce_make_urotropine",
+        "labelKey": "vce_stage_make_urotropine",
+        "kind": "reaction",
+        "substrate": {
+          "liquid": "vce_toluene",
+          "locations": [
+            "target"
+          ]
+        },
+        "reagent": {
+          "liquid": "ia_acetic_acid",
+          "locations": [
+            "pipette"
+          ]
+        },
+        "temperatureMax": -10,
+        "forbidOver": {
+          "vce_nitric_acid": 0
+        },
+        "consume": {
+          "target.vce_toluene": 2,
+          "pipette.ia_acetic_acid": 1
+        },
+        "produce": {
+          "vce_urotropine": 1
+        }
       }
     }
   ]

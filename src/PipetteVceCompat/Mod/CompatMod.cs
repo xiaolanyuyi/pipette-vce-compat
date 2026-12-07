@@ -23,6 +23,7 @@ namespace PipetteVceCompat
         public void Init(ModManifest manifest)
         {
             Log.Init(manifest);
+            CompatConfig.Init(manifest);
             Log.Info("init " + manifest.ID + " v" + manifest.ModVersion);
         }
 
@@ -195,6 +196,16 @@ namespace PipetteVceCompat
                 postfix: null,
                 label: "brine water preview",
                 fallbackNote: "brine water preview inactive");
+
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.PipetteRules",
+                "LoadFromMod",
+                new[] { typeof(string), typeof(string) },
+                prefix: new HarmonyMethod(AccessTools.Method(typeof(CompatConfig), "LoadFromModPrefix")),
+                postfix: null,
+                label: "rule preset switch",
+                fallbackNote: "instant-reactions config toggle inactive");
 
             Applied = true;
             return true;

@@ -23,8 +23,10 @@
 | 游戏 | 深空当铺·可能是偷的（Probably Stolen）**1.0.0.16（VERSION 100-Rev16）** / **0.46D** |
 | 前置 mod 1 | **Pen的移液枪 / Pen_mod_pipette 1.2.1**（创意工坊 3829409725，2026-12-04 更新） |
 | 前置 mod 2 | **原版化学扩展 / Vanilla Chemistry Expansion 1.12.0**（创意工坊 3832077837，2026-12-05 更新） |
-| 本补丁 | **2.2.1**（C# 兼容层从头重构；盐水悬停预览与自动解绑；5 处总液量催化酸统一为 `balance`；补充 `0.46D`） |
+| 本补丁 | **2.3.0**（新增模组设置一键切换「一键配平 / 瞬间反应」；同步更新瞬间反应版 + HMX 支线） |
 
+> **2.3.0 更新说明**：在 Mods 菜单本模组右侧的**齿轮设置按钮**新增「启用瞬间反应模式（需重启生效）」开关（默认关闭 = 一键配平模式），开启后无需再手动覆盖文件即可直接切换至 `optional/instant-reactions.json`；同步将瞬间反应版补齐 VCE 1.12.0 HMX 支线、全 5 处总液量 `balance` 催化酸与中英本地化，并修复辣椒素与硝化/酯化催化酸死锁。
+>
 > **2.2.0 更新说明**：① 从头重构 C# 兼容层（统一走 `ModReflect` 桥接、接入官方 `ModLog`、消除硬编码模式常量并提前适配 2026-12-10 新版扫描器规范）；② 补齐**电解盐水悬停预览**（不再显示"不可用"）与**源容器倒空自动解绑**；③ 将梦毒、酯化、淀粉糖化 3 处按总液量判定的催化酸与 TNT/HMX 一并改为内置 `balance` 阶段，稀释溶液下也能一次加足。
 >
 > **2.1.0 适配说明**：移液枪 1.2.1 把超级移液枪从"吸进枪里再倒"改成了**绑定源容器再点目标**，
@@ -115,12 +117,13 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`Electrolyzer.WATER_PER_S
 4. 日志确认（Player.log）：
    - `pipette rules loaded: 21`（移液枪 1.2.1 内置 14 + 本补丁 7 个模式）
      （1.2.1 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，所以看不到那 12 行是正常的）
-   - 进入游戏后出现 5 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
+   - 进入游戏后出现 6 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
      `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
      `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
      `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
      `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
      `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
+     `hooked PenPipette.PipetteRules.LoadFromMod (rule preset switch)`
      （补丁在"所有模组登记完成"后才安装，启动早期出现 `enabled (guard will hook after ...)` 是正常的）
 
 > 卸载：删掉 `Mods\pipette_vce_compat` 文件夹即可；若存档里的移液枪已经记录了本补丁的模式，
@@ -215,7 +218,7 @@ mod/                        可直接放进 Mods\pipette_vce_compat\ 的发布�
   PipetteReactions.json     22 条配平规则（纯数据）
   Localization/             zh / en
   optional/
-    instant-reactions.json  可选的"瞬间反应版"规则（覆盖根目录同名文件即切换）
+    instant-reactions.json  可选的"瞬间反应版"规则（可在 Mods 菜单齿轮设置里一键切换）
   README.md                 游戏内视角的说明（安装/自检/限制）
 src/PipetteVceCompat/       补丁源码（C#）
 docs/                       文档与截图

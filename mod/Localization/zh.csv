@@ -32,3 +32,17 @@ vce_brine_preview,电解盐水补水：注入 {0}（水 {1} → {2}，10 盐 : 3
 vce_brine_already_enough,电解盐水已配平（10 盐 : 3 水），无需补水
 vce_brine_target_full,目标容器已满，无法补水
 vce_brine_source_low,源容器含水不足 50%，跳过盐水补水
+vce_cfg_instant_label,启用瞬间反应模式（需重启生效）
+vce_cfg_instant_tooltip,关闭（默认）= 一键配平模式，保留原版化学扩展的反应速率；开启 = 瞬间反应模式，超级移液枪直接完成化学反应。
+vce_stage_purify_base,苛化提纯碱（去除污染物 1:1）
+vce_stage_defluorinate_acid,硅胶脱氟除杂（>= 100°C）
+vce_stage_nitrate_toluene,硝化甲苯制 TNT（>= 50°C）
+vce_stage_esterify_alcohol,酯化酒精制乙酸乙酯（60–75°C）
+vce_stage_silica_gel_precipitate,水玻璃加酸析出硅胶
+vce_stage_make_water_glass,石英制水玻璃（>= 120°C）
+vce_stage_neutralize_nitric,用碱中和硝酸
+vce_stage_neutralize_acetic,用碱中和乙酸
+vce_stage_crackine_salt,生物碱成盐制快克因（>= 100°C）
+vce_stage_lantern_ester,辣椒素与酒精反应（>= 50°C）
+vce_stage_make_urotropine,甲苯与乙酸合成乌洛托品（<= -10°C）
+vce_stage_nitrate_hmx,硝化乌洛托品制 HMX（>= 50°C）

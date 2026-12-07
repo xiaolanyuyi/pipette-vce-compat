@@ -33,6 +33,9 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量
 [h3]3. 修复核废料桶漏洞[/h3]
 撬开的核废料桶里的放射液（废燃料 / 溶解钚 / 裂变产物）不能再被移液枪吸走：普通枪的吸取会被还原，超级枪也不能把桶绑成源容器；往桶里倒试剂不受影响，溶解、还原、萃取、固化流程照常。
 
+[h3]4. 模组设置一键切换「瞬间反应模式」[/h3]
+在主菜单 Mods 列表点击本模组右侧的[b]齿轮设置按钮[/b]，可开启「启用瞬间反应模式（需重启生效）」（默认关闭 = 一键配平模式，保留原版化学扩展反应节奏；开启后无需手动覆盖文件，重启即用超级移液枪直接完成化学反应，已同步支持 VCE 1.12.0 HMX 支线）。
+
 [h2]—— 使用要点 ——[/h2]
 [list]
 [*]先放底物，再用空超级枪点试剂容器完成绑定，然后点目标容器配平；源容器是几升的大桶就一次搬几升，目标装不下就分几次点，每次只补差额。
@@ -52,7 +55,7 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量
 [*]原版化学扩展：1.12.0
 [/list]
 两个前置模组更新后，如果移液枪改了交互入口或模式判定，对应补丁会自动跳过（日志有 Warn），配平规则本身不受影响。
-自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 5 行 `hooked ...`（含盐水悬停预览）。
+自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 6 行 `hooked ...`（含盐水悬停预览与规则预设切换）。
 
 [h2]—— 说明 / 源码 / 更新记录 ——[/h2]
 [list]
@@ -69,6 +72,7 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够时只按剩余水缩量
 [*][b]Total-volume catalyst acids[/b] (dream toxin 2.5%, TNT/HMX nitration 10.5%, esterification 1.2%, starch hydrolysis 0.75%): all 5 total-volume acid catalysts now use built-in `balance` against the container's [b]total[/b] liquid volume, so diluted solutions no longer fall short.
 [*][b]HMX chain[/b] (new in VCE 1.12.0): acetic acid = toluene x1/2 for the urotropine precursor (needs <= -10 C), nitric acid = urotropine x3 for the HMX nitration, then catalyst acid = 10.5% of the total liquid.
 [*][b]Brine electrolysis top-up[/b]: bind a water container with the super pipette, click the salt container once - water is topped up to 0.3x the salt (10 salt : 3 water) with live hover preview and automatic unbind when the water source empties. Water only, never salt; the regular water-purity blending is untouched.
+[*][b]Mod settings toggle (Balancing vs. Instant Reactions)[/b]: click the gear icon next to this mod in the Mods menu to switch between the default one-click ratio balancing and the updated VCE 1.12.0 instant-reaction preset (restart required; no manual file copying needed).
 [*][b]Nuclear barrel guard[/b]: radioactive liquids can no longer be sucked out of an opened nuclear waste barrel, and the barrel can no longer be bound as a super-pipette source; pouring reagents in still works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
 [*]Game 1.0.0.16 / 0.46D; Pipette 1.2.1; Vanilla Chem Ext 1.12.0. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].

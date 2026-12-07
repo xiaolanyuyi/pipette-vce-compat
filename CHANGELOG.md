@@ -1,5 +1,14 @@
 # 更新记录
 
+## 2.3.0 — 2026-12-07（模组设置界面切换「一键配平 / 瞬间反应」 + 瞬间反应版同步更新）
+
+- **新增：模组设置界面（Mods 菜单齿轮按钮 → 规则模式切换）**：
+  - 通过官方 `ModConfig` 注册「启用瞬间反应模式（需重启生效）」开关（默认关闭 = 一键配平模式），开启后在加载移液枪规则时自动切换到 `optional/instant-reactions.json`，无需手动覆盖文件。
+  - 新增第 6 条 Harmony 钩子 `PenPipette.PipetteRules.LoadFromMod` Prefix（`CompatConfig.cs`）。
+- **全面更新 `optional/instant-reactions.json`**：
+  - 对齐 VCE 1.12.0 + v2.2 全部 22 条规则（7 个自定义模式 + 15 条 patches）：补齐 HMX 瞬间反应（`vce_make_urotropine`、`vce_nitrate_hmx`）、保留梦毒/核废料配平及全部 5 处总液量 `balance` 催化酸（包括 `vce_balance_starch_acid` 改用 `balance`）。
+  - 为全部 12 条瞬间反应阶段补齐中英本地化 `labelKey`（悬停不再显示原始 key），并新增设置界面中英本地化键 `vce_cfg_instant_label` / `vce_cfg_instant_tooltip`。
+
 ## 2.2.1 — 2026-12-07（`<GameVersions>` 补充 `0.46D` 适配非测试版玩家）
 
 - **`manifest.xml` 的 `<GameVersions>` 新增 `0.46D`（同时保留 `1.0.0`）**：
