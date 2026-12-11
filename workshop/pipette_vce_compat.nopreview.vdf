@@ -6,5 +6,5 @@
 	"visibility"	"0"
 	"title"		"移液枪 × 原版化学扩展 兼容补丁 / Pipette × Vanilla Chem Ext Compat"
 	"description"	"一键配平兼容补丁。需要 Pen的移液枪 + 原版化学扩展；详见创意工坊页面。"
-	"changenote"		"v2.3.0 新增模组设置界面（Mods 菜单齿轮按钮可一键切换「一键配平 / 瞬间反应」模式，无需手动覆盖文件）；全面更新瞬间反应版（对齐 VCE 1.12.0 HMX、补齐本地化、修复辣椒素与硝化/酯化催化酸死锁）"
+	"changenote"		"v2.3.1 manifest.xml 补充游戏版本 1.0.1（适配 1.0.1.5 / VERSION 101-REV5），消除模组菜单版本不匹配提示；无代码与规则变更"
 }
