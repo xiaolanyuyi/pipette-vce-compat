@@ -207,6 +207,31 @@ namespace PipetteVceCompat
                 label: "rule preset switch",
                 fallbackNote: "instant-reactions config toggle inactive");
 
+            try
+            {
+                var stageType = ModReflect.FindType("PenPipette.PipetteRuleStage");
+                if (stageType == null)
+                {
+                    Log.Warn("PenPipette.PipetteRuleStage not found; Pipette 1.2.3 stage-intent fix inactive");
+                }
+                else
+                {
+                    TryOptionalPatch(
+                        harmony,
+                        "PenPipette.HydraReaction",
+                        "StageHasIntent",
+                        new[] { stageType, typeof(GameItem) },
+                        prefix: new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "StageHasIntentPrefix")),
+                        postfix: null,
+                        label: "stage intent fix",
+                        fallbackNote: "Pipette 1.2.3 stage-intent fix inactive");
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("could not resolve PenPipette.PipetteRuleStage: " + e.Message);
+            }
+
             Applied = true;
             return true;
         }

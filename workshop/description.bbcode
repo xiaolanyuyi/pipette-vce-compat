@@ -21,10 +21,11 @@
 [*]水玻璃 → 放射性液体玻璃固化（1:1）
 [*]乙酸乙酯 → 钚萃取（裂变产物 1:2）
 [*]原版酸 → 梦毒（液总量 2.5%） / 硝化（液总量 10.5%） / 酯化（液总量 1.2%） / 淀粉糖化（液总量 0.75%）催化酸，以及快克因成盐（生物碱 10:1）、析出硅胶、核废料溶解
-（全部 5 处按[b]容器总液量[/b]判定的催化酸均按真实总液量 balance 配平，稀释溶液不再加酸不足）
-[*]原版碱 → 制水玻璃、中和硝酸 / 乙酸
+（全部 5 处按[b]容器总液量[/b]判定的催化酸均按真实总液量 balance 配平，稀释溶液不再加酸不足；已排在移液枪 1.2.3 糖沉淀之前，不误伤营养果糊里的糖）
+[*]原版碱 → 制水玻璃、中和硝酸 / 乙酸（同样排在糖沉淀之前）
 [*]酒精 → 辣椒素辣酯（辣椒素 1:4）
 [*]还原剂 → 溶解钚（1:10）
+[*]植物质炭化同步 → 对齐 VCE 干馏产率（60% 木炭 + 30% 乙酸）
 [/list]
 
 [h3]2. 电解盐水自动补水（10 盐 : 3 水）[/h3]
@@ -51,11 +52,11 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够会缩量处理。用超
 [h2]—— 兼容版本 ——[/h2]
 [list]
 [*]游戏：1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D
-[*]Pen的移液枪：1.2.1
-[*]原版化学扩展：1.12.0
+[*]Pen的移液枪：1.2.3（向下兼容 1.2.1）
+[*]原版化学扩展：1.12.0（2026-12-12 Junker Update）
 [/list]
 两个前置模组更新后，如果移液枪改了交互入口或模式判定，对应补丁会自动跳过（日志有 Warn），配平规则本身不受影响。
-自检日志：`pipette rules loaded: 21`（内置 14 + 本补丁 7）和 6 行 `hooked ...`（含盐水悬停预览与规则预设切换）。
+自检日志：`pipette rules loaded: 29`（内置 22 + 本补丁 7）和 7 行 `hooked ...`（含 1.2.3 多阶段意图修复、盐水悬停预览与规则预设切换）。
 
 [h2]—— 说明 / 源码 / 更新记录 ——[/h2]
 [list]
@@ -75,5 +76,5 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够会缩量处理。用超
 [*][b]Mod settings toggle[/b]: click the gear icon in the Mods menu to switch between Balancing (default) and Instant Reactions (restart required).
 [*][b]Nuclear barrel guard[/b]: opened barrels cannot be drained by normal pipettes or bound as super-pipette sources; pouring in works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
-[*]Game 1.0.1.5 (1.0.1) / 1.0.0 / 0.46D; Pipette 1.2.1; Vanilla Chem Ext 1.12.0. Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
+[*]Game 1.0.1.5 (1.0.1) / 1.0.0 / 0.46D; Pipette 1.2.3 (1.2.1 compatible); Vanilla Chem Ext 1.12.0 (Junker Update). Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
 [/list]

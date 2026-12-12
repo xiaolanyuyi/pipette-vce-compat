@@ -263,6 +263,7 @@
   "patches": [
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_dream_toxin",
         "labelKey": "vce_stage_balance_dream_toxin",
@@ -278,6 +279,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_silica_gel_precipitate",
         "labelKey": "vce_stage_silica_gel_precipitate",
@@ -306,6 +308,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_crackine_salt",
         "labelKey": "vce_stage_crackine_salt",
@@ -337,6 +340,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_tnt_catalyst",
         "labelKey": "vce_stage_balance_tnt_catalyst",
@@ -351,6 +355,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_hmx_catalyst",
         "labelKey": "vce_stage_balance_hmx_catalyst",
@@ -365,6 +370,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_ester_catalyst",
         "labelKey": "vce_stage_balance_ester_catalyst",
@@ -382,6 +388,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_barrel_acid",
         "labelKey": "vce_stage_balance_barrel_acid",
@@ -404,6 +411,7 @@
     },
     {
       "mode": "acid",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_balance_starch_acid",
         "labelKey": "vce_stage_balance_starch_acid",
@@ -418,6 +426,7 @@
     },
     {
       "mode": "base",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_make_water_glass",
         "labelKey": "vce_stage_make_water_glass",
@@ -446,6 +455,7 @@
     },
     {
       "mode": "base",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_neutralize_nitric",
         "labelKey": "vce_stage_neutralize_nitric",
@@ -470,6 +480,7 @@
     },
     {
       "mode": "base",
+      "before": "sugar_precipitation",
       "addStage": {
         "id": "vce_neutralize_acetic",
         "labelKey": "vce_stage_neutralize_acetic",
@@ -605,6 +616,16 @@
         },
         "produce": {
           "vce_urotropine": 1
+        }
+      }
+    },
+    {
+      "mode": "plant_matter",
+      "stage": "charring_plant_matter",
+      "set": {
+        "produce": {
+          "char": 0.6,
+          "ia_acetic_acid": 0.3
         }
       }
     }

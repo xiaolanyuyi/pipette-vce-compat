@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace PipetteVceCompat
 {
@@ -29,13 +30,26 @@ namespace PipetteVceCompat
             public bool Ours;
         }
 
+        private sealed class StageMeta
+        {
+            public static readonly StageMeta PassthroughMeta = new StageMeta { Passthrough = true };
+
+            public bool Passthrough;
+            public string[] RequiresAny;
+            public string[] ZeroForbids;
+            public string[] TargetLiquids;
+            public bool MatchAnyTargetLiquid;
+        }
+
         private static List<RuleInfo> _rules;
         private static int _rulesCount = -1;
+        private static readonly Dictionary<object, StageMeta> _stageMeta = new Dictionary<object, StageMeta>();
 
         internal static void Reset()
         {
             _rules = null;
             _rulesCount = -1;
+            _stageMeta.Clear();
         }
 
         // ---------------------------------------------------------------- Harmony patches
@@ -102,7 +116,225 @@ namespace PipetteVceCompat
             }
         }
 
+        /// <summary>
+        /// Prefix for PenPipette.HydraReaction.StageHasIntent(PipetteRuleStage stage, GameItem target).
+        /// Pipette 1.2.3 returns true unconditionally whenever RequiresAny, Requires, or ForbidOver is
+        /// non-empty, which causes PrepareCustomRule to break out of the stage loop at the first such
+        /// stage and block all subsequent stages in acid / reducing / VCE presets.
+        /// </summary>
+        private static bool StageHasIntentPrefix(object[] __args, ref bool __result)
+        {
+            try
+            {
+                if (__args == null || __args.Length < 2 || __args[0] == null)
+                {
+                    return true;
+                }
+                var stage = __args[0];
+                var target = __args[1] as GameItem;
+                var meta = GetStageMeta(stage);
+                if (meta == null || meta.Passthrough)
+                {
+                    return true;
+                }
+                if (target == null || WaterHelper.GetTotalVolume(target) <= 0)
+                {
+                    __result = false;
+                    return false;
+                }
+                for (var i = 0; i < meta.RequiresAny.Length; i++)
+                {
+                    if (Upstream.Part(target, meta.RequiresAny[i]) <= 0)
+                    {
+                        __result = false;
+                        return false;
+                    }
+                }
+                for (var i = 0; i < meta.ZeroForbids.Length; i++)
+                {
+                    if (Upstream.Part(target, meta.ZeroForbids[i]) > 0)
+                    {
+                        __result = false;
+                        return false;
+                    }
+                }
+                if (meta.TargetLiquids.Length > 0)
+                {
+                    if (meta.MatchAnyTargetLiquid)
+                    {
+                        var any = false;
+                        for (var i = 0; i < meta.TargetLiquids.Length; i++)
+                        {
+                            if (Upstream.Part(target, meta.TargetLiquids[i]) > 0)
+                            {
+                                any = true;
+                                break;
+                            }
+                        }
+                        if (!any)
+                        {
+                            __result = false;
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        for (var i = 0; i < meta.TargetLiquids.Length; i++)
+                        {
+                            if (Upstream.Part(target, meta.TargetLiquids[i]) <= 0)
+                            {
+                                __result = false;
+                                return false;
+                            }
+                        }
+                    }
+                }
+                if (meta.RequiresAny.Length == 0 && meta.TargetLiquids.Length == 0)
+                {
+                    return true;
+                }
+                __result = true;
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.Warn("stage intent compatibility check failed: " + e.Message);
+                return true;
+            }
+        }
+
         // ---------------------------------------------------------------- helpers
+
+        private static StageMeta GetStageMeta(object stage)
+        {
+            if (_stageMeta.TryGetValue(stage, out var cached))
+            {
+                return cached;
+            }
+
+            var id = ModReflect.Get<string>(stage, "Id");
+            var kind = ModReflect.Get<string>(stage, "Kind");
+            var requiresAnyRaw = ModReflect.Get(stage, "RequiresAny") as IEnumerable;
+            var requiresRaw = ModReflect.Get(stage, "Requires") as IDictionary;
+            var forbidOverRaw = ModReflect.Get(stage, "ForbidOver") as IDictionary;
+
+            var requiresAny = new List<string>();
+            if (requiresAnyRaw != null)
+            {
+                foreach (var item in requiresAnyRaw)
+                {
+                    if (item is string reqId && !string.IsNullOrEmpty(reqId) && !requiresAny.Contains(reqId))
+                    {
+                        requiresAny.Add(reqId);
+                    }
+                }
+            }
+
+            var hasRequires = requiresRaw != null && requiresRaw.Count > 0;
+            var hasForbid = forbidOverRaw != null && forbidOverRaw.Count > 0;
+            var isOurs = id != null && id.StartsWith("vce_", StringComparison.Ordinal);
+
+            if (!isOurs && requiresAny.Count == 0 && !hasRequires && !hasForbid)
+            {
+                _stageMeta[stage] = StageMeta.PassthroughMeta;
+                return StageMeta.PassthroughMeta;
+            }
+
+            var zeroForbids = new List<string>();
+            if (forbidOverRaw != null)
+            {
+                foreach (DictionaryEntry entry in forbidOverRaw)
+                {
+                    if (entry.Key is string forbidId && !string.IsNullOrEmpty(forbidId) && entry.Value != null)
+                    {
+                        var threshold = Convert.ToDouble(entry.Value, CultureInfo.InvariantCulture);
+                        if (threshold <= 0.0 && !zeroForbids.Contains(forbidId))
+                        {
+                            zeroForbids.Add(forbidId);
+                        }
+                    }
+                }
+            }
+
+            var targetLiquids = new List<string>();
+            CollectTargetRef(ModReflect.Get(stage, "Substrate"), targetLiquids);
+
+            var additionalTargetCount = 0;
+            if (ModReflect.Get(stage, "AdditionalSubstrates") is IEnumerable additionalRaw)
+            {
+                foreach (var item in additionalRaw)
+                {
+                    if (CollectTargetRef(item, targetLiquids))
+                    {
+                        additionalTargetCount++;
+                    }
+                }
+            }
+
+            if (ModReflect.Get(stage, "Consume") is IDictionary consumeRaw)
+            {
+                foreach (DictionaryEntry entry in consumeRaw)
+                {
+                    if (entry.Key is string key && key.StartsWith("target.", StringComparison.Ordinal))
+                    {
+                        var liqId = key.Substring("target.".Length);
+                        if (!string.IsNullOrEmpty(liqId) && !targetLiquids.Contains(liqId))
+                        {
+                            targetLiquids.Add(liqId);
+                        }
+                    }
+                }
+            }
+
+            var meta = new StageMeta
+            {
+                Passthrough = false,
+                RequiresAny = requiresAny.ToArray(),
+                ZeroForbids = zeroForbids.ToArray(),
+                TargetLiquids = targetLiquids.ToArray(),
+                MatchAnyTargetLiquid = string.Equals(kind, "topup", StringComparison.Ordinal) && additionalTargetCount > 0
+            };
+            _stageMeta[stage] = meta;
+            return meta;
+        }
+
+        private static bool CollectTargetRef(object liquidRef, List<string> dst)
+        {
+            if (liquidRef == null)
+            {
+                return false;
+            }
+            var liquid = ModReflect.Get<string>(liquidRef, "Liquid");
+            if (string.IsNullOrEmpty(liquid))
+            {
+                return false;
+            }
+
+            var hasLocations = false;
+            var hasTargetLocation = false;
+            if (ModReflect.Get(liquidRef, "Locations") is IEnumerable locations)
+            {
+                foreach (var loc in locations)
+                {
+                    hasLocations = true;
+                    if (loc is string locStr && string.Equals(locStr, "target", StringComparison.Ordinal))
+                    {
+                        hasTargetLocation = true;
+                        break;
+                    }
+                }
+            }
+
+            var isTarget = hasLocations
+                ? hasTargetLocation
+                : !string.Equals(ModReflect.Get<string>(liquidRef, "Location"), "pipette", StringComparison.Ordinal);
+
+            if (isTarget && !dst.Contains(liquid))
+            {
+                dst.Add(liquid);
+            }
+            return isTarget;
+        }
 
         private static bool ShouldOverrideBuiltIn(int current, GameItem source, int total, List<RuleInfo> rules)
         {

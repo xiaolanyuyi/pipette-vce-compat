@@ -1,5 +1,18 @@
 # 更新记录
 
+## 2.4.0 — 2026-12-12（适配 Pen的移液枪 1.2.3 与 VCE 1.12.0 Junker Update 联动更新）
+
+- **修复：移液枪 1.2.3 的 `StageHasIntent` 导致多条酸/还原剂/HMX 规则彻底瘫痪**：
+  - 移液枪 1.2.3 新增的 `HydraReaction.StageHasIntent` 在阶段带 `requiresAny`、`requires` 或 `forbidOver` 时会无条件返回 `true`，导致 `PrepareCustomRule` 遇到第一个带这些字段的阶段就 `break` 跳出循环。
+  - 新增第 7 条可选 Harmony 钩子 `PenPipette.HydraReaction.StageHasIntent` Prefix（`HydraCompat.StageHasIntentPrefix`，100% 走 `ModReflect` 并按阶段引用缓存）：按目标容器真实底物、`requiresAny` 全量存在以及零阈值 `forbidOver` 冲突项准确判定意图；在移液枪 1.2.1 / 旧分支下因找不到 `PipetteRuleStage` 自动跳过，保持向下兼容。
+- **修复：防止移液枪 1.2.3 `acid`/`base` 新增的 `sugar_precipitation` 抢先毁糖**：
+  - VCE 的营养果糊同时含淀粉与糖，VCE 自身已用 `SugarHydrolysisGuardPatch` 保护低浓度酸/碱不沉淀糖。
+  - 两份规则预设（`PipetteReactions.json` 与 `optional/instant-reactions.json`）中追加到 `acid` / `base` 的全部 11 条 VCE 阶段均加上 `"before": "sugar_precipitation"`，排在糖沉淀之前（移液枪 1.2.1 下自动退回末尾追加）。
+- **对齐：`plant_matter` 炭化产物同步 VCE `CharringAceticPatch`（30% 乙酸 + 60% 木炭）**：
+  - 移液枪 1.2.3 新增的 `plant_matter` 炭化阶段直接修改液体 Tag 而绕过 `ChemicalHelper.HandleCharringReaction`，导致丢失 VCE 的乙酸副产物。
+  - 两份规则预设新增 `set` 补丁，将 `plant_matter` / `charring_plant_matter` 的产出设为 `char: 0.6` 与 `ia_acetic_acid: 0.3`（移液枪 1.2.1 下自动跳过）。
+- 自检日志更新为 `pipette rules loaded: 29`（移液枪 1.2.3 内置 22 + 本补丁 7 个模式）与 7 行 `hooked ...`。
+
 ## 2.3.1 — 2026-12-11（`<GameVersions>` 补充 `1.0.1` 适配游戏 1.0.1.5 / VERSION 101-REV5）
 
 - **`manifest.xml` 的 `<GameVersions>` 新增 `1.0.1`（同时保留 `1.0.0` 与 `0.46D`）**：

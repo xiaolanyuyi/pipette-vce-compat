@@ -1,7 +1,7 @@
 # 移液枪 × 原版化学扩展 兼容补丁（一键配平版）
 
-MOD ID：`pipette_vce_compat`　版本：**2.3.1**　游戏版本：**1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D**
-适配：**Pen的移液枪 1.2.1**（绑定式操作）+ **原版化学扩展 1.12.0**（2026-12-05 更新）
+MOD ID：`pipette_vce_compat`　版本：**2.4.0**　游戏版本：**1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D**
+适配：**Pen的移液枪 1.2.3**（绑定式操作）+ **原版化学扩展 1.12.0**（2026-12-12 更新）
 
 安装/卸载只需增删本文件夹（已放在 `Probably Stolen\\Mods\\pipette_vce_compat\\`）。
 
@@ -81,19 +81,20 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 ## 启用步骤与日志
 
 1. 启用 `Pen的移液枪`、`原版化学扩展`、本补丁（本补丁声明了这两个前置）。
-2. 启动游戏时日志会先出现 `init pipette_vce_compat v2.3.1` 和
+2. 启动游戏时日志会先出现 `init pipette_vce_compat v2.4.0` 和
    `enabled (guard will hook after the game finishes loading mods)`——这是正常的：游戏加载器在调用模组
    `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，而跨模组反射（ModReflect）要求已登记，所以桶守卫会等到
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。
-3. 进入游戏（读档或新游戏）后，日志应出现 6 行 `hooked ...`：
+3. 进入游戏（读档或新游戏）后，日志应出现 7 行 `hooked ...`：
    - `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
    - `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
    - `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
    - `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
    - `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
    - `hooked PenPipette.PipetteRules.LoadFromMod (rule preset switch)`
-   - `pipette rules loaded: 21`（移液枪 1.2.1 内置 14 + 本补丁 7 个模式）
-   - 注意：1.2.1 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，看不到那 12 行是正常的
+   - `hooked PenPipette.HydraReaction.StageHasIntent (stage intent fix)`
+   - `pipette rules loaded: 29`（移液枪 1.2.3 内置 22 + 本补丁 7 个模式）
+   - 注意：1.2.1+ 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，看不到是正常的
 4. 如果**整局游戏都没有** `hooked ...` 这一行，说明桶守卫没装上（配平规则不受影响），请把日志发出来；
    出现 `pipette patch skipped / rejected` 或 `hydra formula stage failed` 也请一并发出来。
 

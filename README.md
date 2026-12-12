@@ -21,10 +21,12 @@
 | 项目 | 版本 |
 |---|---|
 | 游戏 | 深空当铺·可能是偷的（Probably Stolen）**1.0.1.5（VERSION 101-REV5）** / **1.0.0.16** / **0.46D** |
-| 前置 mod 1 | **Pen的移液枪 / Pen_mod_pipette 1.2.1**（创意工坊 3829409725，2026-12-04 更新） |
-| 前置 mod 2 | **原版化学扩展 / Vanilla Chemistry Expansion 1.12.0**（创意工坊 3832077837，2026-12-05 更新） |
-| 本补丁 | **2.3.1**（适配游戏 1.0.1.x；2.3.0 新增模组设置一键切换「一键配平 / 瞬间反应」；同步更新瞬间反应版 + HMX 支线） |
+| 前置 mod 1 | **Pen的移液枪 / Pen_mod_pipette 1.2.3**（创意工坊 3829409725，2026-12-12 更新） |
+| 前置 mod 2 | **原版化学扩展 / Vanilla Chemistry Expansion 1.12.0**（创意工坊 3832077837，2026-12-12 更新） |
+| 本补丁 | **2.4.0**（适配移液枪 1.2.3 与 VCE Junker Update 联动更新；修复多阶段意图短路、糖沉淀排序与植物质炭化产率） |
 
+> **2.4.0 更新说明**：适配 **Pen的移液枪 1.2.3** 与 **VCE 1.12.0（1.0.1 Junker Update，`7f60c23`）**：① 新增第 7 条可选钩子 `HydraReaction.StageHasIntent` Prefix，修复移液枪 1.2.3 对 `requiresAny`/`requires`/`forbidOver` 无条件短路导致酸/还原剂/HMX 后续阶段失效的问题；② 将 `acid`/`base` 的 VCE 阶段排在新增的 `sugar_precipitation`（糖沉淀）之前，保护淀粉糖化与含糖液中和不被抢先毁糖；③ 将移液枪 1.2.3 `plant_matter` 炭化产出对齐 VCE `CharringAceticPatch`（30% 乙酸 + 60% 木炭）。仍向下兼容移液枪 1.2.1。
+>
 > **2.3.0 更新说明**：在 Mods 菜单本模组右侧的**齿轮设置按钮**新增「启用瞬间反应模式（需重启生效）」开关（默认关闭 = 一键配平模式），开启后无需再手动覆盖文件即可直接切换至 `optional/instant-reactions.json`；同步将瞬间反应版补齐 VCE 1.12.0 HMX 支线、全 5 处总液量 `balance` 催化酸与中英本地化，并修复辣椒素与硝化/酯化催化酸死锁。
 >
 > **2.2.0 更新说明**：① 从头重构 C# 兼容层（统一走 `ModReflect` 桥接、接入官方 `ModLog`、消除硬编码模式常量并提前适配 2026-12-10 新版扫描器规范）；② 补齐**电解盐水悬停预览**（不再显示"不可用"）与**源容器倒空自动解绑**；③ 将梦毒、酯化、淀粉糖化 3 处按总液量判定的催化酸与 TNT/HMX 一并改为内置 `balance` 阶段，稀释溶液下也能一次加足。
@@ -115,15 +117,16 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`Electrolyzer.WATER_PER_S
    （也可以直接 clone 本仓库，把 `mod\` 文件夹改名为 `pipette_vce_compat` 放进 `Mods\`。）
 3. 进入游戏 → MOD 列表，启用 **移液枪 × 原版化学扩展 兼容补丁**（它会自动检查两个前置）。
 4. 日志确认（Player.log）：
-   - `pipette rules loaded: 21`（移液枪 1.2.1 内置 14 + 本补丁 7 个模式）
-     （1.2.1 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，所以看不到那 12 行是正常的）
-   - 进入游戏后出现 6 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
+   - `pipette rules loaded: 29`（移液枪 1.2.3 内置 22 + 本补丁 7 个模式）
+     （1.2.1+ 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，所以看不到是正常的）
+   - 进入游戏后出现 7 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
      `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
      `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
      `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
      `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
      `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
      `hooked PenPipette.PipetteRules.LoadFromMod (rule preset switch)`
+     `hooked PenPipette.HydraReaction.StageHasIntent (stage intent fix)`
      （补丁在"所有模组登记完成"后才安装，启动早期出现 `enabled (guard will hook after ...)` 是正常的）
 
 > 卸载：删掉 `Mods\pipette_vce_compat` 文件夹即可；若存档里的移液枪已经记录了本补丁的模式，
@@ -246,6 +249,8 @@ build.ps1                   一键构建脚本
 - **梦帽萃取液的"兴奋混合"（1.2.1 新增）会被本补丁的 1:1 梦毒配平取代**：两者的源液体都是梦帽萃取液，
   而内置混合模式在遇到"含梦魇帽萃取液"的湿目标时会以"已致命"拒绝，只有配平模式能完成 1:1 混合。
   想用兴奋混合时，请改用**梦魇帽萃取液**作为源（`blend_nightmare_extract` 模式未被取代）。
+- **植物质炭化产率对齐（1.2.3 + VCE）**：移液枪 1.2.3 新增的 `plant_matter` 炭化模式默认只产 50% 木炭；本补丁已将其改为 **60% 木炭 + 30% 乙酸**，与 VCE `CharringAceticPatch` 一致。
+- **糖沉淀排序保护**：`acid`/`base` 模式中所有 VCE 阶段均排在移液枪 1.2.3 的 `sugar_precipitation` 之前，确保淀粉糖化与含糖液中和不会被抢先沉淀成残渣（仅含糖而无 VCE 底物时仍可执行糖沉淀）。
 - 非官方补丁，不保证与将来版本的移液枪/原版化学扩展兼容；若作者更新后失效，欢迎提 issue。
 - 创意工坊版与 Releases 内容一致；同一 Mod ID 的本地副本会优先于工坊副本（方便自己测试新版本）。
 - `<GameVersions>` 同时列出了 `1.0.1`（覆盖 1.0.1.5 / VERSION 101-REV5）、`1.0.0`（覆盖 1.0.0.x）与 `0.46D`（兼容未切测试版的旧正式版玩家，避免模组菜单标红提示）。
