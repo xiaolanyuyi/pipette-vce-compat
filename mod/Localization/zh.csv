@@ -4,7 +4,7 @@ vce_mode_silica_gel,硅胶·脱氟配平
 vce_mode_nitric_acid,硝酸·硝化配平
 vce_mode_acetic_acid,乙酸·酯化配平
 vce_mode_dream_extract,梦帽萃取液·1:1 配平
-vce_mode_water_glass,水玻璃·玻璃固化配平
+vce_mode_water_glass,水玻璃·固化/硅胶配平
 vce_mode_ethyl_acetate,乙酸乙酯·钚萃取配平
 vce_stage_balance_quicklime,补生石灰到与化学污染物 1:1（苛化）
 vce_stage_balance_silica,补硅胶到化学污染物的 1/4（脱氟）
@@ -18,6 +18,7 @@ vce_stage_balance_extractant,补乙酸乙酯到裂变产物的 2 倍
 vce_stage_balance_dream_toxin,补原版酸到液总量的 2.5%（梦毒要求 0.5–5%）
 vce_stage_balance_crackine,补原版酸到生物碱的 10%（快克因成盐）
 vce_stage_balance_water_glass,补原版酸到水玻璃的 1 倍（析出硅胶）
+vce_stage_balance_silica_from_acid,补水玻璃到原版酸的 1 倍（析出硅胶）
 vce_stage_balance_tnt_catalyst,补原版酸到液总量的 10.5%（硝化催化；VCE 门槛 10%）
 vce_stage_balance_hmx_catalyst,补原版酸到液总量的 10.5%（HMX 硝化催化；VCE 门槛 10%）
 vce_stage_balance_ester_catalyst,补原版酸到液总量的 1.2%（酯化催化；VCE 门槛 1%）
@@ -39,6 +40,7 @@ vce_stage_defluorinate_acid,硅胶脱氟除杂（>= 100°C）
 vce_stage_nitrate_toluene,硝化甲苯制 TNT（>= 50°C）
 vce_stage_esterify_alcohol,酯化酒精制乙酸乙酯（60–75°C）
 vce_stage_silica_gel_precipitate,水玻璃加酸析出硅胶
+vce_stage_silica_gel_from_acid,酸加水玻璃析出硅胶
 vce_stage_make_water_glass,石英制水玻璃（>= 120°C）
 vce_stage_neutralize_nitric,用碱中和硝酸
 vce_stage_neutralize_acetic,用碱中和乙酸

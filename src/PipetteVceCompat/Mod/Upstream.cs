@@ -29,6 +29,7 @@ namespace PipetteVceCompat
         private static Type _liquidTransferUtilType;
         private static Type _waterResultType;
         private static Type _pipetteTextType;
+        private static Type _hydraReactionType;
         private static Type _barrelType;
 
         private static int _waterModeCache = -1;
@@ -45,6 +46,7 @@ namespace PipetteVceCompat
             _liquidTransferUtilType = null;
             _waterResultType = null;
             _pipetteTextType = null;
+            _hydraReactionType = null;
             _barrelType = null;
             _waterModeCache = -1;
             _waterResultApplied = null;
@@ -411,6 +413,31 @@ namespace PipetteVceCompat
                 _hydraModeType = ModReflect.FindType("PenPipette.HydraMode");
             }
             return _hydraModeType;
+        }
+
+        internal static bool CallStageTargetsMatch(object stage, GameItem target)
+        {
+            if (stage == null || target == null)
+            {
+                return false;
+            }
+            try
+            {
+                if (_hydraReactionType == null)
+                {
+                    _hydraReactionType = ModReflect.FindType("PenPipette.HydraReaction");
+                }
+                if (_hydraReactionType == null)
+                {
+                    return false;
+                }
+                var result = ModReflect.CallStatic(_hydraReactionType, "StageTargetsMatch", stage, target);
+                return result is bool matched && matched;
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

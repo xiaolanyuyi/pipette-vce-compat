@@ -189,7 +189,7 @@
       "labelKey": "vce_mode_water_glass",
       "mainLiquid": "vce_water_glass",
       "priority": 65,
-      "minShare": 0.3,
+      "minShare": 0.15,
       "stages": [
         {
           "id": "vce_balance_vitrify",
@@ -223,6 +223,36 @@
               ]
             }
           ]
+        },
+        {
+          "id": "vce_silica_gel_from_acid",
+          "labelKey": "vce_stage_silica_gel_from_acid",
+          "kind": "reaction",
+          "substrate": {
+            "liquid": "acid",
+            "locations": [
+              "target"
+            ]
+          },
+          "reagent": {
+            "liquid": "vce_water_glass",
+            "locations": [
+              "pipette"
+            ]
+          },
+          "forbidOver": {
+            "nc_spent_fuel": 0,
+            "nc_pu_dissolved": 0,
+            "nc_fission_products": 0
+          },
+          "consume": {
+            "target.acid": 1,
+            "pipette.vce_water_glass": 1
+          },
+          "produce": {
+            "vce_silica_gel": 1,
+            "debris": 1
+          }
         }
       ]
     },

@@ -4,7 +4,7 @@ vce_mode_silica_gel,Silica gel - defluorination balancing
 vce_mode_nitric_acid,Nitric acid - nitration balancing
 vce_mode_acetic_acid,Acetic acid - esterification balancing
 vce_mode_dream_extract,Dream cap extract - 1:1 balancing
-vce_mode_water_glass,Water glass - vitrification balancing
+vce_mode_water_glass,Water glass - vitrification / silica gel balancing
 vce_mode_ethyl_acetate,Ethyl acetate - plutonium extraction balancing
 vce_stage_balance_quicklime,Top up quicklime to 1:1 with the chemical contaminant
 vce_stage_balance_silica,Top up silica gel to 1/4 of the chemical contaminant
@@ -18,6 +18,7 @@ vce_stage_balance_extractant,Top up ethyl acetate to 2x the fission products
 vce_stage_balance_dream_toxin,Top up vanilla acid to 2.5 pct of the total liquid (dream toxin needs 0.5-5 pct)
 vce_stage_balance_crackine,Top up vanilla acid to 10 pct of the alkaloid
 vce_stage_balance_water_glass,Top up vanilla acid to 1x the water glass
+vce_stage_balance_silica_from_acid,Top up water glass to 1x the vanilla acid (silica gel)
 vce_stage_balance_tnt_catalyst,Top up vanilla acid to 10.5 pct of the total liquid (nitration catalyst; VCE needs 10 pct)
 vce_stage_balance_hmx_catalyst,Top up vanilla acid to 10.5 pct of the total liquid (HMX nitration catalyst; VCE needs 10 pct)
 vce_stage_balance_ester_catalyst,Top up vanilla acid to 1.2 pct of the total liquid (esterification catalyst; VCE needs 1 pct)
@@ -39,6 +40,7 @@ vce_stage_defluorinate_acid,Defluorinate acid (remove contaminant 4:1 >= 100 C)
 vce_stage_nitrate_toluene,Nitrate toluene to TNT (>= 50 C)
 vce_stage_esterify_alcohol,Esterify alcohol to ethyl acetate (60-75 C)
 vce_stage_silica_gel_precipitate,Precipitate silica gel from water glass
+vce_stage_silica_gel_from_acid,Precipitate silica gel from acid with water glass
 vce_stage_make_water_glass,Make water glass from quartz (>= 120 C)
 vce_stage_neutralize_nitric,Neutralize nitric acid with base
 vce_stage_neutralize_acetic,Neutralize acetic acid with base

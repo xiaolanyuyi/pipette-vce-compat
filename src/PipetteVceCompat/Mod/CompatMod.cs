@@ -212,19 +212,26 @@ namespace PipetteVceCompat
                 var stageType = ModReflect.FindType("PenPipette.PipetteRuleStage");
                 if (stageType == null)
                 {
-                    Log.Warn("PenPipette.PipetteRuleStage not found; Pipette 1.2.3 stage-intent fix inactive");
+                    Log.Warn("PenPipette.PipetteRuleStage not found; stage target-match fix inactive");
                 }
-                else
+                else if (!TryStagePatch(
+                    harmony,
+                    "PenPipette.HydraReaction",
+                    "StageTargetsMatch",
+                    new[] { stageType, typeof(GameItem) },
+                    new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "StageTargetsMatchPrefix")),
+                    "stage target-match fix"))
                 {
-                    TryOptionalPatch(
+                    if (!TryStagePatch(
                         harmony,
                         "PenPipette.HydraReaction",
                         "StageHasIntent",
                         new[] { stageType, typeof(GameItem) },
-                        prefix: new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "StageHasIntentPrefix")),
-                        postfix: null,
-                        label: "stage intent fix",
-                        fallbackNote: "Pipette 1.2.3 stage-intent fix inactive");
+                        new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "StageHasIntentPrefix")),
+                        "stage intent fix"))
+                    {
+                        Log.Warn("neither StageTargetsMatch nor StageHasIntent found; stage target-match fix inactive");
+                    }
                 }
             }
             catch (Exception e)
@@ -232,8 +239,49 @@ namespace PipetteVceCompat
                 Log.Warn("could not resolve PenPipette.PipetteRuleStage: " + e.Message);
             }
 
+            TryOptionalPatch(
+                harmony,
+                "PenPipette.HydraReaction",
+                "SelectStage",
+                signature: null,
+                prefix: null,
+                postfix: new HarmonyMethod(AccessTools.Method(typeof(HydraCompat), "SelectStagePostfix")),
+                label: "already-balanced topup fix",
+                fallbackNote: "Pipette 1.2.5 already-balanced topup fix inactive");
+
             Applied = true;
             return true;
+        }
+
+        private static bool TryStagePatch(
+            Harmony harmony,
+            string typeName,
+            string methodName,
+            Type[] signature,
+            HarmonyMethod prefix,
+            string label)
+        {
+            try
+            {
+                var type = ModReflect.FindType(typeName);
+                if (type == null)
+                {
+                    return false;
+                }
+                var target = ModReflect.Target(type, methodName, signature);
+                harmony.Patch(target, prefix, null);
+                Log.Info("hooked " + type.FullName + "." + methodName + " (" + label + ")");
+                return true;
+            }
+            catch (ModReflectAccessException)
+            {
+                return false;
+            }
+            catch (Exception e)
+            {
+                Log.Warn("could not hook " + typeName + "." + methodName + ": " + e.Message);
+                return false;
+            }
         }
 
         private static void TryOptionalPatch(

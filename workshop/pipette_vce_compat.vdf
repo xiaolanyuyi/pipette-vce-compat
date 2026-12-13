@@ -7,5 +7,5 @@
 	"visibility"		"0"
 	"title"		"移液枪 × 原版化学扩展 兼容补丁 / Pipette × Vanilla Chem Ext Compat"
 	"description"		"一键配平兼容补丁。需要 Pen的移液枪 + 原版化学扩展；详见创意工坊页面。"
-	"changenote"		"v2.4.0 适配 Pen的移液枪 1.2.3 与 VCE 1.12.0（1.0.1 Junker Update）：修复 StageHasIntent 多阶段短路、VCE 酸碱阶段排在糖沉淀之前、植物质炭化产率对齐 30% 乙酸 + 60% 木炭"
+	"changenote"		"v2.5.0 适配 Pen的移液枪 1.2.5 与 VCE 1.12.0（2026-12-13）：目标匹配修复迁至 StageTargetsMatch、新增 SelectStage 后置修复已配平 topup 误报缺少原料及二次点击整桶倾倒问题，并补全「水玻璃 → 原版酸 1:1 析出硅胶」双向规则（含核废料保护与瞬间反应版同步）"
 }

@@ -117,12 +117,14 @@ namespace PipetteVceCompat
         }
 
         /// <summary>
-        /// Prefix for PenPipette.HydraReaction.StageHasIntent(PipetteRuleStage stage, GameItem target).
-        /// Pipette 1.2.3 returns true unconditionally whenever RequiresAny, Requires, or ForbidOver is
-        /// non-empty, which causes PrepareCustomRule to break out of the stage loop at the first such
-        /// stage and block all subsequent stages in acid / reducing / VCE presets.
+        /// Prefix for PenPipette.HydraReaction.StageTargetsMatch(PipetteRuleStage stage, GameItem target)
+        /// in Pipette 1.2.5+, and fallback prefix for StageHasIntent(PipetteRuleStage stage, GameItem target)
+        /// in Pipette 1.2.3.
+        /// Pipette's built-in check treats RequiresAny as ANY (whereas CustomStageAvailable requires ALL)
+        /// and ignores zero-threshold ForbidOver, which causes multi-stage acid / reducing / VCE rules to
+        /// match the wrong stage or break out early.
         /// </summary>
-        private static bool StageHasIntentPrefix(object[] __args, ref bool __result)
+        private static bool StageTargetsMatchPrefix(object[] __args, ref bool __result)
         {
             try
             {
@@ -198,8 +200,71 @@ namespace PipetteVceCompat
             }
             catch (Exception e)
             {
-                Log.Warn("stage intent compatibility check failed: " + e.Message);
+                Log.Warn("stage target-match compatibility check failed: " + e.Message);
                 return true;
+            }
+        }
+
+        /// <summary>Legacy alias for PenPipette.HydraReaction.StageHasIntent(PipetteRuleStage, GameItem) in Pipette 1.2.3.</summary>
+        private static bool StageHasIntentPrefix(object[] __args, ref bool __result)
+        {
+            return StageTargetsMatchPrefix(__args, ref __result);
+        }
+
+        /// <summary>
+        /// Postfix for PenPipette.HydraReaction.SelectStage(PipetteRuleMode rule, GameItem pipette, GameItem target, out int index).
+        /// Pipette 1.2.5 skips already-satisfied topup stages via TopupNeedsFill so later stages can run,
+        /// but if no other stage matches it returns null instead of letting PrepareFormulaStage report
+        /// alreadyMax — causing "missing reactants" on hover and PourAll dumping on a second click.
+        /// </summary>
+        private static void SelectStagePostfix(object rule, GameItem pipette, GameItem target, ref int index, ref object __result)
+        {
+            try
+            {
+                if (__result != null || rule == null || pipette == null || target == null || WaterHelper.GetTotalVolume(target) <= 0)
+                {
+                    return;
+                }
+                var stages = ModReflect.Get(rule, "Stages") as IEnumerable;
+                if (stages == null)
+                {
+                    return;
+                }
+                var mainLiquid = ModReflect.Get<string>(rule, "MainLiquid");
+                var i = 0;
+                foreach (var stage in stages)
+                {
+                    var idx = i++;
+                    if (stage == null)
+                    {
+                        continue;
+                    }
+                    var kind = ModReflect.Get<string>(stage, "Kind");
+                    if (!string.Equals(kind, "topup", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+                    var catalytic = ModReflect.Get(stage, "Catalytic");
+                    var catLiquid = catalytic != null ? ModReflect.Get<string>(catalytic, "Liquid") : null;
+                    if (string.IsNullOrEmpty(catLiquid))
+                    {
+                        catLiquid = mainLiquid;
+                    }
+                    if (string.IsNullOrEmpty(catLiquid) || Upstream.Part(pipette, catLiquid) <= 0)
+                    {
+                        continue;
+                    }
+                    if (Upstream.CallStageTargetsMatch(stage, target))
+                    {
+                        __result = stage;
+                        index = idx;
+                        return;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Warn("select-stage compatibility check failed: " + e.Message);
             }
         }
 

@@ -160,7 +160,7 @@
       "labelKey": "vce_mode_water_glass",
       "mainLiquid": "vce_water_glass",
       "priority": 65,
-      "minShare": 0.3,
+      "minShare": 0.15,
       "stages": [
         {
           "id": "vce_balance_vitrify",
@@ -194,6 +194,30 @@
               ]
             }
           ]
+        },
+        {
+          "id": "vce_balance_silica_from_acid",
+          "labelKey": "vce_stage_balance_silica_from_acid",
+          "kind": "topup",
+          "conversion": false,
+          "substrate": {
+            "liquid": "acid",
+            "locations": [
+              "target"
+            ]
+          },
+          "catalytic": {
+            "liquid": "vce_water_glass",
+            "locations": [
+              "pipette"
+            ]
+          },
+          "catalyticFullAt": 1,
+          "forbidOver": {
+            "nc_spent_fuel": 0,
+            "nc_pu_dissolved": 0,
+            "nc_fission_products": 0
+          }
         }
       ]
     },

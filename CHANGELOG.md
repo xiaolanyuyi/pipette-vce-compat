@@ -1,5 +1,21 @@
 # 更新记录
 
+## 2.5.0 — 2026-12-13（适配 Pen的移液枪 1.2.5 + 补全水玻璃 → 硅胶双向规则）
+
+- **适配：Pen的移液枪 1.2.5（重构阶段匹配入口与 `SelectStage`）**：
+  - 移液枪 1.2.5 将 `HydraReaction.StageHasIntent` 改为三参 `(PipetteRuleStage, GameItem, GameItem)`，并把目标匹配抽离到 `StageTargetsMatch(PipetteRuleStage, GameItem)`。原 1.2.3 的 `StageHasIntent` 钩子因此失效，导致 HMX 催化酸被 TNT 阶段抢占、含酒精时的糖化加酸/糖沉淀受阻，以及多阶段 `forbidOver` 失效。
+  - 将第 7 条可选钩子升级为优先挂接 `PenPipette.HydraReaction.StageTargetsMatch` Prefix（`HydraCompat.StageTargetsMatchPrefix`），若未找到则自动回退到 1.2.3 的 `StageHasIntent` Prefix，同时兼容 1.2.5、1.2.3 与 1.2.1。
+- **修复：移液枪 1.2.5 已配平 `topup` 阶段悬停提示“缺少原料”且二次点击会整桶倾倒**：
+  - 移液枪 1.2.5 新增 `HydraReaction.SelectStage` 并在 `StageSubstrateMatches` 里通过 `TopupNeedsFill` 跳过已满足的 `topup` 阶段；当没有后续阶段匹配时 `SelectStage` 返回 `null`，导致悬停显示“目标缺少可反应原料”，且若目标含有主液体会触发 `PourAll` 整桶倾倒。
+  - 新增第 8 条可选钩子 `PenPipette.HydraReaction.SelectStage` Postfix（`HydraCompat.SelectStagePostfix`）：当 `SelectStage` 返回 `null` 时，回退选中第一个源有催化液且目标符合 `StageTargetsMatch` 的 `topup` 阶段，让 `PrepareFormulaStage` 正常返回 `alreadyMax`（悬停显示“已达到最大效率，无需额外添加”，点击不倒液）。
+- **新增：水玻璃 → 原版酸 1:1 析出硅胶（响应玩家反馈，双向均支持）**：
+  - 此前仅在 `acid` 模式有 `vce_balance_water_glass`（绑定酸点水玻璃），绑定**水玻璃**去点**原版酸**会提示缺少配方。
+  - 在 `vce_water_glass` 模式新增阶段：`PipetteReactions.json` 新增 `vce_balance_silica_from_acid`（`topup` 1:1 配平，带核废料 `nc_spent_fuel`/`nc_pu_dissolved`/`nc_fission_products` `forbidOver: 0` 保护，防止含残留酸的核废料桶误触发），`optional/instant-reactions.json` 同步新增 `vce_silica_gel_from_acid`（`1 水玻璃 + 1 酸 -> 1 硅胶 + 1 碎屑`），并将 `vce_water_glass` 的 `minShare` 从 `0.3` 下调至 `0.15`。
+  - 规则总数 22 → 23（7 个自动模式的 10 个阶段 + 13 条内置模式追加）；新增/更新中英本地化键 `vce_mode_water_glass`、`vce_stage_balance_silica_from_acid`、`vce_stage_silica_gel_from_acid`。
+- **核对：VCE 1.12.0（2026-12-13 最新构建）**：
+  - 反编译对比新增了 `ReactionClock`、`VanillaReactionStepPatch`、`IceWaterPurityPatch`、`CharringAceticPatch`、`SugarHydrolysisGuardPatch` 与 `MakeUrotropine` 冷冻标记支持；所有液体 ID、化学计量比与门槛均无变化。
+- 自检日志更新为 `pipette rules loaded: 31`（移液枪 1.2.5 内置 24 + 本补丁 7 个模式）与 8 行 `hooked ...`。
+
 ## 2.4.0 — 2026-12-12（适配 Pen的移液枪 1.2.3 与 VCE 1.12.0 Junker Update 联动更新）
 
 - **修复：移液枪 1.2.3 的 `StageHasIntent` 导致多条酸/还原剂/HMX 规则彻底瘫痪**：

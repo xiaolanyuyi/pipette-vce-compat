@@ -1,7 +1,7 @@
 # 移液枪 × 原版化学扩展 兼容补丁（一键配平版）
 
-MOD ID：`pipette_vce_compat`　版本：**2.4.0**　游戏版本：**1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D**
-适配：**Pen的移液枪 1.2.3**（绑定式操作）+ **原版化学扩展 1.12.0**（2026-12-12 更新）
+MOD ID：`pipette_vce_compat`　版本：**2.5.0**　游戏版本：**1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D**
+适配：**Pen的移液枪 1.2.5**（兼容 1.2.3 / 1.2.1）+ **原版化学扩展 1.12.0**（2026-12-13 更新）
 
 安装/卸载只需增删本文件夹（已放在 `Probably Stolen\\Mods\\pipette_vce_compat\\`）。
 
@@ -14,7 +14,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.4.0**　游戏版本：**1.0.1.5（
 
 原版化学扩展（VCE）的配方都要求**固定化学计量比**（1:1、1:3、1:4、10:1、1:10…）。手动量体积很容易加多或加少：
 酸加多了梦毒不生成、硅胶加少了污染物除不干净、还原剂加多了浪费。
-本补丁给自动移液枪（超级移液枪）补 22 条**配平规则**，外加 1 条**电解盐水自动补水**：
+本补丁给自动移液枪（超级移液枪）补 23 条**配平规则**，外加 1 条**电解盐水自动补水**：
 
 > **绑定试剂容器 → 点目标容器一次 = 自动补到配方要求的比例；已经配平了就不动作（不会过量）。**
 >
@@ -35,7 +35,7 @@ MOD ID：`pipette_vce_compat`　版本：**2.4.0**　游戏版本：**1.0.1.5（
 | 硝酸·硝化配平 | `vce_nitric_acid` | 硝酸 = 甲苯 ×3（硝化 1:3）；硝酸 = 乌洛托品 ×3（HMX 1:3） |
 | 乙酸·酯化配平 | `ia_acetic_acid` | 乙酸 = 酒精 ×1（酯化 1:1）；乙酸 = 甲苯 ×1/2（乌洛托品前体，需 ≤ −10°C） |
 | 梦帽萃取液·1:1 配平 | `dream_cap_extract` | 梦帽萃取液 = 梦魇帽萃取液 ×1（梦毒 1:1） |
-| 水玻璃·玻璃固化配平 | `vce_water_glass` | 水玻璃 = （废燃料+溶解钚+裂变产物）×1（固化 1:1） |
+| 水玻璃·固化/硅胶配平 | `vce_water_glass` | 水玻璃 = （废燃料+溶解钚+裂变产物）×1（固化 1:1）；水玻璃 = 原版酸 ×1（无核废料时析出硅胶 1:1） |
 | 乙酸乙酯·钚萃取配平 | `ia_ethyl_acetate` | 乙酸乙酯 = 裂变产物 ×2（钚萃取 1:2） |
 
 ## B. 给内置模式追加的 13 条配平阶段
@@ -81,19 +81,20 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 ## 启用步骤与日志
 
 1. 启用 `Pen的移液枪`、`原版化学扩展`、本补丁（本补丁声明了这两个前置）。
-2. 启动游戏时日志会先出现 `init pipette_vce_compat v2.4.0` 和
+2. 启动游戏时日志会先出现 `init pipette_vce_compat v2.5.0` 和
    `enabled (guard will hook after the game finishes loading mods)`——这是正常的：游戏加载器在调用模组
    `OnEnable` 时还没把模组登记进 `ModLoader.Mods`，而跨模组反射（ModReflect）要求已登记，所以桶守卫会等到
    第一个"模组资产加载完成 / 读档完成 / 新游戏开始"钩子再安装。
-3. 进入游戏（读档或新游戏）后，日志应出现 7 行 `hooked ...`：
+3. 进入游戏（读档或新游戏）后，日志应出现 8 行 `hooked ...`：
    - `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
    - `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
    - `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
    - `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
    - `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
    - `hooked PenPipette.PipetteRules.LoadFromMod (rule preset switch)`
-   - `hooked PenPipette.HydraReaction.StageHasIntent (stage intent fix)`
-   - `pipette rules loaded: 29`（移液枪 1.2.3 内置 22 + 本补丁 7 个模式）
+   - `hooked PenPipette.HydraReaction.StageTargetsMatch (stage target-match fix)`（移液枪 1.2.3 为 `StageHasIntent`）
+   - `hooked PenPipette.HydraReaction.SelectStage (already-balanced topup fix)`
+   - `pipette rules loaded: 31`（移液枪 1.2.5 内置 24 + 本补丁 7 个模式）
    - 注意：1.2.1+ 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，看不到是正常的
 4. 如果**整局游戏都没有** `hooked ...` 这一行，说明桶守卫没装上（配平规则不受影响），请把日志发出来；
    出现 `pipette patch skipped / rejected` 或 `hydra formula stage failed` 也请一并发出来。
@@ -140,7 +141,7 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 | 乙酸 | 15% | 干馏最高 ~33%（乙酸:碎屑=1:2） |
 | 梦帽萃取液 | 20% | 萃取产率 0.5，副产物占另一半 |
 | 乙酸乙酯 | 25% | 可接近 100%（1:1 反应后体积减半） |
-| 水玻璃 | 30% | 可接近 100% |
+| 水玻璃 | 15% | 可接近 100%（兼容稀释水玻璃） |
 
 移液枪 1.2.1 的自动判定会先看"水是不是最多的液体"、再按占比最大者选模式，稀释试剂因此会被判成"注水"模式。
 本补丁的 DLL 在 `HydraMode.Detect` 上加了一层判定：**内置模式仍达到自己的阈值时不动它，否则让本补丁的 VCE 模式按上面的阈值接管**，

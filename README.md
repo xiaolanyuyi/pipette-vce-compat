@@ -21,10 +21,12 @@
 | 项目 | 版本 |
 |---|---|
 | 游戏 | 深空当铺·可能是偷的（Probably Stolen）**1.0.1.5（VERSION 101-REV5）** / **1.0.0.16** / **0.46D** |
-| 前置 mod 1 | **Pen的移液枪 / Pen_mod_pipette 1.2.3**（创意工坊 3829409725，2026-12-12 更新） |
-| 前置 mod 2 | **原版化学扩展 / Vanilla Chemistry Expansion 1.12.0**（创意工坊 3832077837，2026-12-12 更新） |
-| 本补丁 | **2.4.0**（适配移液枪 1.2.3 与 VCE Junker Update 联动更新；修复多阶段意图短路、糖沉淀排序与植物质炭化产率） |
+| 前置 mod 1 | **Pen的移液枪 / Pen_mod_pipette 1.2.5**（创意工坊 3829409725，2026-12-13 更新；兼容 1.2.3 / 1.2.1） |
+| 前置 mod 2 | **原版化学扩展 / Vanilla Chemistry Expansion 1.12.0**（创意工坊 3832077837，2026-12-13 更新） |
+| 本补丁 | **2.5.0**（适配移液枪 1.2.5 `StageTargetsMatch`/`SelectStage` 并补全水玻璃 → 原版酸 1:1 硅胶双向规则） |
 
+> **2.5.0 更新说明**：适配 **Pen的移液枪 1.2.5** 与 **VCE 1.12.0（2026-12-13）**：① 将目标匹配钩子迁移至 `HydraReaction.StageTargetsMatch` Prefix（同时向下保留 1.2.3 `StageHasIntent` 回退）；② 新增第 8 条可选钩子 `HydraReaction.SelectStage` Postfix，修复移液枪 1.2.5 已配平的 `topup` 阶段悬停提示“缺少原料”及二次点击整桶倾倒问题；③ 补全「水玻璃 → 原版酸 1:1 析出硅胶」双向配平规则（含核废料 `forbidOver` 保护，瞬间反应版同步更新，水玻璃 `minShare` 下调至 15%）。
+>
 > **2.4.0 更新说明**：适配 **Pen的移液枪 1.2.3** 与 **VCE 1.12.0（1.0.1 Junker Update，`7f60c23`）**：① 新增第 7 条可选钩子 `HydraReaction.StageHasIntent` Prefix，修复移液枪 1.2.3 对 `requiresAny`/`requires`/`forbidOver` 无条件短路导致酸/还原剂/HMX 后续阶段失效的问题；② 将 `acid`/`base` 的 VCE 阶段排在新增的 `sugar_precipitation`（糖沉淀）之前，保护淀粉糖化与含糖液中和不被抢先毁糖；③ 将移液枪 1.2.3 `plant_matter` 炭化产出对齐 VCE `CharringAceticPatch`（30% 乙酸 + 60% 木炭）。仍向下兼容移液枪 1.2.1。
 >
 > **2.3.0 更新说明**：在 Mods 菜单本模组右侧的**齿轮设置按钮**新增「启用瞬间反应模式（需重启生效）」开关（默认关闭 = 一键配平模式），开启后无需再手动覆盖文件即可直接切换至 `optional/instant-reactions.json`；同步将瞬间反应版补齐 VCE 1.12.0 HMX 支线、全 5 处总液量 `balance` 催化酸与中英本地化，并修复辣椒素与硝化/酯化催化酸死锁。
@@ -40,7 +42,7 @@
 
 ## 功能
 
-### 1）22 条配平规则（7 个自动模式的 9 个阶段 + 13 条内置模式追加）
+### 1）23 条配平规则（7 个自动模式的 10 个阶段 + 13 条内置模式追加）
 
 **新增 7 个 hydra 模式**（超级移液枪绑定对应试剂容器后自动进入该模式）：
 
@@ -51,7 +53,7 @@
 | 硝酸 `vce_nitric_acid` | 甲苯 / 乌洛托品 | 硝酸 = 甲苯 ×3（硝化 1:3）；硝酸 = 乌洛托品 ×3（HMX 1:3） |
 | 乙酸 `ia_acetic_acid` | 酒精 / 甲苯 | 乙酸 = 酒精 ×1（酯化 1:1）；乙酸 = 甲苯 ×1/2（乌洛托品前体，需 ≤ −10°C） |
 | 梦帽萃取液 `dream_cap_extract` | 梦魇帽萃取液 | 1:1（梦魔菌毒素） |
-| 水玻璃 `vce_water_glass` | 放射性液体 | 水玻璃 = 放射性总量 ×1（玻璃固化） |
+| 水玻璃 `vce_water_glass` | 放射性液体 / 原版酸 | 水玻璃 = 放射性总量 ×1（玻璃固化）；水玻璃 = 原版酸 ×1（无核废料时析出硅胶 1:1） |
 | 乙酸乙酯 `ia_ethyl_acetate` | 裂变产物 | 乙酸乙酯 = 裂变产物 ×2（钚萃取） |
 
 **内置酸/碱/酒精/还原剂模式追加 13 条**：
@@ -117,16 +119,17 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`Electrolyzer.WATER_PER_S
    （也可以直接 clone 本仓库，把 `mod\` 文件夹改名为 `pipette_vce_compat` 放进 `Mods\`。）
 3. 进入游戏 → MOD 列表，启用 **移液枪 × 原版化学扩展 兼容补丁**（它会自动检查两个前置）。
 4. 日志确认（Player.log）：
-   - `pipette rules loaded: 29`（移液枪 1.2.3 内置 22 + 本补丁 7 个模式）
+   - `pipette rules loaded: 31`（移液枪 1.2.5 内置 24 + 本补丁 7 个模式）
      （1.2.1+ 把 `pipette patch applied` 从 Info 降成了 Debug，**不再默认打印**，所以看不到是正常的）
-   - 进入游戏后出现 7 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
+   - 进入游戏后出现 8 行（或 `[移液枪 × 原版化学扩展 兼容补丁 ...]: hooked ...`）：
      `hooked PenPipette.PipetteTransfer.OnTarget (opened-barrel containment)`
      `hooked PenPipette.HydraMode.Detect (VCE reagent detection)`
      `hooked PenPipette.PipetteBinding.TryBind (opened-barrel bind guard)`
      `hooked PenPipette.WaterTransfer.TryTransfer (brine water top-up)`
      `hooked PenPipette.WaterTransfer.Describe (brine water preview)`
      `hooked PenPipette.PipetteRules.LoadFromMod (rule preset switch)`
-     `hooked PenPipette.HydraReaction.StageHasIntent (stage intent fix)`
+     `hooked PenPipette.HydraReaction.StageTargetsMatch (stage target-match fix)`（移液枪 1.2.3 为 `StageHasIntent`）
+     `hooked PenPipette.HydraReaction.SelectStage (already-balanced topup fix)`
      （补丁在"所有模组登记完成"后才安装，启动早期出现 `enabled (guard will hook after ...)` 是正常的）
 
 > 卸载：删掉 `Mods\pipette_vce_compat` 文件夹即可；若存档里的移液枪已经记录了本补丁的模式，
@@ -167,7 +170,7 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`Electrolyzer.WATER_PER_S
 - 煅烧只把方解石变生石灰并损失约 45% 体积 → 矿石路线生石灰占比通常就是 **25–30%**。
 
 **补丁怎么处理**：把配平模式的检测阈值降到稀释试剂也能用（生石灰 12%、硅胶/硝酸/乙酸 15%、梦帽萃取液 20%、
-乙酸乙酯 25%、水玻璃 30%）。移液枪 1.2.1 的自动判定会先看"水是不是最多的液体"、再按占比最大者选模式，
+乙酸乙酯 25%）。移液枪 1.2.1 的自动判定会先看"水是不是最多的液体"、再按占比最大者选模式，
 稀释试剂因此会被判成"注水"模式；本补丁的 DLL 在 `HydraMode.Detect` 上加了一层判定：
 **内置模式仍达到自己的阈值时不动它，否则让本补丁的 VCE 模式按自己的阈值接管**。
 
@@ -218,7 +221,7 @@ dotnet build -c Release -p:GameManagedDir="<Steam>/steamapps/common/Probably Sto
 mod/                        可直接放进 Mods\pipette_vce_compat\ 的发布内容
   manifest.xml
   PipetteVceCompat.dll      载体 + 核废料桶守卫 + 1.2.1 模式判定适配 + 电解盐水补水
-  PipetteReactions.json     22 条配平规则（纯数据）
+  PipetteReactions.json     23 条配平规则（纯数据）
   Localization/             zh / en
   optional/
     instant-reactions.json  可选的"瞬间反应版"规则（可在 Mods 菜单齿轮设置里一键切换）
