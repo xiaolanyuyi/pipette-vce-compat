@@ -169,7 +169,7 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`Electrolyzer.WATER_PER_S
   → 水滤芯孔径 22 会连**生石灰自己**一起滤掉，Kotton 只滤石英，中间没有孔径能"只留生石灰"。
 - 煅烧只把方解石变生石灰并损失约 45% 体积 → 矿石路线生石灰占比通常就是 **25–30%**。
 
-**补丁怎么处理**：把配平模式的检测阈值降到稀释试剂也能用（生石灰 12%、硅胶/硝酸/乙酸 15%、梦帽萃取液 20%、
+**补丁怎么处理**：把配平模式的检测阈值降到稀释试剂也能用（生石灰 12%、硅胶/硝酸/乙酸/水玻璃 15%、梦帽萃取液 20%、
 乙酸乙酯 25%）。移液枪 1.2.1 的自动判定会先看"水是不是最多的液体"、再按占比最大者选模式，
 稀释试剂因此会被判成"注水"模式；本补丁的 DLL 在 `HydraMode.Detect` 上加了一层判定：
 **内置模式仍达到自己的阈值时不动它，否则让本补丁的 VCE 模式按自己的阈值接管**。
@@ -220,7 +220,7 @@ dotnet build -c Release -p:GameManagedDir="<Steam>/steamapps/common/Probably Sto
 ```
 mod/                        可直接放进 Mods\pipette_vce_compat\ 的发布内容
   manifest.xml
-  PipetteVceCompat.dll      载体 + 核废料桶守卫 + 1.2.1 模式判定适配 + 电解盐水补水
+  PipetteVceCompat.dll      载体 + 核废料桶守卫 + 模式判定适配 + 电解盐水补水 + 预设切换 + 1.2.5 阶段匹配/防倾倒修复
   PipetteReactions.json     23 条配平规则（纯数据）
   Localization/             zh / en
   optional/

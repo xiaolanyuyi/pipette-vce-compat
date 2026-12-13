@@ -105,7 +105,8 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
   **再点一次**应提示"已达配平"且不增加。
 - 容器里放酒精 → 绑定**乙酸**容器后点酒精容器：乙酸 = 酒精。
 - 容器里放辣椒素+酒精 → 绑定**酒精**容器后点一次：酒精 = 辣椒素 ×4。
-- 容器里放生物碱 → 绑定**酸**容器后点一次：酸 = 生物碱 ×10%（含水 >1% 时不动作）。
+- 容器里放生物碱 → 绑定**酸**容器后点一次：酸 = 生物碱 ×10%（含水也会先加到位，烧干到 ≤1% 后成盐）。
+- 容器里放原版酸 → 绑定**水玻璃**容器后点一次：水玻璃 = 酸 ×1（析出硅胶 1:1；反之绑酸点水玻璃也可）。
 - 容器里放**食盐**（可含碱/水）→ 绑定**水**容器后点一次：水补到食盐的 0.3 倍（10 盐 : 3 水）；
   再点一次应不再增加。
 - 容器里放甲苯 + 硝酸（可含水）→ 绑定**酸**容器后点一次：酸补到**总液量**的 10.5%（VCE 硝化门槛 10%）；
@@ -152,9 +153,6 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 2. **注意碱占比**：VCE 苛化要求碱占总液量 ≥50%，稀释试剂会额外带进体积，可能把碱稀释到 50% 以下（苛化就停了）。对策：先多加碱、或先把杂质滤掉再补生石灰、或分几次少量配平。
 3. 只想要精确控量、不想带杂质：用**普通移液枪**（可调剂量）手动加生石灰。
 
-## 想要"拖一下瞬间反应完"的旧版本？
-
-本补丁 1.1.0 曾提供"瞬间转化"规则（一次拖拽直接把反应做完）。文件保留在
 ## 模组设置与切换「瞬间反应版」
 
 在主菜单 **Mods → 选中本补丁 → 点击右侧齿轮按钮**，可开启 **`启用瞬间反应模式（需重启生效）`**（默认关闭 = 一键配平模式）。
@@ -169,7 +167,6 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
   "含梦魇帽萃取液"的湿目标会以"已致命"拒绝；想用兴奋混合时请改用**梦魇帽萃取液**作源容器。
 - **配平规则只作用于 VCE 有明确化学计量比的步骤**。以下没有做配平，需要玩家自己控制：
   * 成型机/机器配方是"绝对体积阈值"（如注射剂 ≥5000 µL、炸药 ≥250 mL），topup 只能调比例，无法表达绝对体积；
-  * 发酵水解要求原版酸占**总液量** ≥0.5%（topup 只能按底物比例算），请手动加；
   * 电解、蒸馏、HPLC、分液漏斗、复装机、成型机都在机器内部结算，移液枪只负责把液体搬到位
     （电解盐水的**进料补水**已由功能 C 覆盖；盐仍要自己放）。
 - **电解补水只认注水模式**：源容器里水必须是最多的液体且至少占一半；目标容器满了会跳过。
@@ -186,14 +183,7 @@ VCE 的电解槽按 **1 盐 : 0.3 水** 消耗盐水（`WATER_PER_SALT = 0.3`）
 
 ## English (short)
 
-Ratio-balancing build for Pen's auto-pipette: 19 topup rules that add exactly the missing reagent to reach
-Vanilla Chemistry Expansion's stoichiometry (quicklime:contaminant 1:1, silica:contaminant 1:4, quartz:base 1:1,
-water glass:acid 1:1, toluene:nitric 1:3, alcohol:acetic 1:1, alkaloid:acid 10:1, capsaicin:alcohol 1:4,
-dissolved plutonium:reductant 1:10, fission products:ethyl acetate 1:2, radioactive:water glass 1:1,
-dream:nightmare extract 1:1, plus the catalyst-acid ratios for dream toxin/nitration/esterification).
-The nitration catalyst acid follows VCE's real rule - 10 pct of the **total** liquid volume, not of the
-toluene - so diluted nitric acid (which carries water) no longer leaves the mix short of acid.
-Already balanced = no action, no overfill. VCE's own per-tick chemistry still does the actual reaction.
-Also keeps the opened nuclear waste barrel from being drained by the pipette, and lets the super pipette
-top up electrolysis brine to 10 salt : 3 water (bind a water container, click the salt container).
+Ratio-balancing build for Pen's auto-pipette (v2.5.0): 23 rules (7 custom modes / 10 stages + 13 built-in additions) that add exactly the missing reagent to reach Vanilla Chemistry Expansion's stoichiometry (quicklime:contaminant 1:1, silica:contaminant 1:4, quartz:base 1:1, water glass<->acid 1:1, toluene:nitric 1:3, urotropine:nitric 1:3, toluene:acetic 2:1, alcohol:acetic 1:1, alkaloid:acid 10:1, capsaicin:alcohol 1:4, dissolved plutonium:reductant 1:10, fission products:ethyl acetate 1:2, radioactive:water glass 1:1, dream:nightmare extract 1:1, plus all 5 total-volume catalyst acids via `balance`: dream toxin 2.5%, TNT/HMX 10.5%, esterification 1.2%, starch hydrolysis 0.75%).
+Already balanced = no action, no overfill. VCE's own per-tick chemistry still does the actual reaction (or switch to Instant Reactions mode from the Mods settings gear button).
+Also keeps the opened nuclear waste barrel from being drained by the pipette, lets the super pipette top up electrolysis brine to 10 salt : 3 water with hover preview, and adapts to Pen_mod_pipette 1.2.5 (1.2.3/1.2.1 compatible).
 Requires Pen_mod_pipette + vanilla_chem_ext.
