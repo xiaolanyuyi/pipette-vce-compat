@@ -270,4 +270,4 @@ build.ps1                   一键构建脚本
 
 ## License
 
-代码与规则文本采用 [MIT License](LICENSE)。第三方 mod 与游戏资产不包含在本仓库内，版权归各自作者。
+代码与规则文本采用 [MITNC-1.0](LICENSE)（MIT + NO CLAUDE License，源码可用协议）。第三方 mod 与游戏资产不包含在本仓库内，版权归各自作者。
