@@ -9,7 +9,7 @@
 本模组的清单里已经声明这两个前置，游戏会在启用时检查；但 Steam 不会自动替你订阅，请先手动订阅它们。
 
 [h2]—— 这个补丁做什么 ——[/h2]
-[h3]1. 一键配平（23 条规则）[/h3]
+[h3]1. 一键配平（24 条规则）[/h3]
 用超级移液枪绑定试剂容器、再点目标容器一次，就会自动把试剂补到配方要求的比例；[b]已经配平就不动作、不会过量[/b]，反应本身仍由原版化学扩展按它自己的每秒/过夜结算进行，不是跳过它的化学。
 （移液枪 1.2.1 起超级枪是"绑定式"：空枪点试剂容器 = 绑定，再点目标 = 配平；点回源容器、移走或换装备 = 解绑。）
 [list]
@@ -19,7 +19,7 @@
 [*]乙酸 → 酯化制乙酸乙酯（酒精:乙酸 = 1:1）；乌洛托品前体（乙酸 = 甲苯 ×1/2）
 [*]梦帽萃取液 ↔ 梦魇帽萃取液（1:1，梦魔菌毒素）
 [*]水玻璃 → 放射性液体玻璃固化（1:1）；原版酸析出硅胶（水玻璃↔酸 1:1 双向配平）
-[*]乙酸乙酯 → 钚萃取（裂变产物 1:2）
+[*]乙酸乙酯 → 钚萃取（裂变产物 1:2）；勾兑酒（含酒精+水时补至总液量 1.5‰，理想酯香 1–2‰）
 [*]原版酸 → 梦毒（液总量 2.5%） / 硝化（液总量 10.5%） / 酯化（液总量 1.2%） / 淀粉糖化（液总量 0.75%）催化酸，以及快克因成盐（生物碱 10:1）、析出硅胶、核废料溶解
 （全部 5 处按[b]容器总液量[/b]判定的催化酸均按真实总液量 balance 配平，稀释溶液不再加酸不足；已排在移液枪 1.2.3 糖沉淀之前，不误伤营养果糊里的糖）
 [*]原版碱 → 制水玻璃、中和硝酸 / 乙酸（同样排在糖沉淀之前）
@@ -52,8 +52,8 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够会缩量处理。用超
 [h2]—— 兼容版本 ——[/h2]
 [list]
 [*]游戏：1.0.1.5（VERSION 101-REV5） / 1.0.0 / 0.46D
-[*]Pen的移液枪：1.2.5（向下兼容 1.2.3 / 1.2.1）
-[*]原版化学扩展：1.12.0（2026-12-13）
+[*]Pen的移液枪：1.2.6（向下兼容 1.2.5 / 1.2.3 / 1.2.1）
+[*]原版化学扩展：1.12.0（2026-12-23）
 [/list]
 两个前置模组更新后，如果移液枪改了交互入口或模式判定，对应补丁会自动跳过（日志有 Warn），配平规则本身不受影响。
 自检日志：`pipette rules loaded: 31`（内置 24 + 本补丁 7）和 8 行 `hooked ...`（含 1.2.5 `StageTargetsMatch` 与 `SelectStage` 已配平防倾倒修复、盐水悬停预览与规则预设切换）。
@@ -62,19 +62,19 @@ VCE 电解槽按 1 盐 : 0.3 水消耗盐水，水不够会缩量处理。用超
 [list]
 [*]完整说明（含生石灰纯度 FAQ、限制、构建方法）：[url=https://github.com/xiaolanyuyi/pipette-vce-compat]github.com/xiaolanyuyi/pipette-vce-compat[/url]
 [*]本补丁为玩家自制非官方兼容补丁，不包含两款原模组的任何文件；两款原模组版权归其作者（Pen / gdm56）。
-[*]MIT License。多语言内容由社区翻译，欢迎反馈。
+[*]MITNC-1.0 License。多语言内容由社区翻译，欢迎反馈。
 [/list]
 
 [h1]English[/h1]
 [b]Unofficial compatibility patch: Pen's Pipette × Vanilla Chemistry Expansion[/b]
 
 [list]
-[*][b]One-click ratio balancing (23 rules)[/b]: bind a reagent container with the super pipette and click the target once to top up to VCE's stoichiometry (does nothing when balanced; VCE still runs the reaction tick). Now supports bidirectional water glass ↔ vanilla acid (1:1 silica gel precipitation).
+[*][b]One-click ratio balancing (24 rules)[/b]: bind a reagent container with the super pipette and click the target once to top up to VCE's stoichiometry (does nothing when balanced; VCE still runs the reaction tick). Supports bidirectional water glass ↔ vanilla acid (1:1 silica gel) and blended wine ethyl acetate balancing (1.5 permille total when alcohol + water present, ideal 1-2 permille).
 [*][b]Total-volume catalyst acids[/b] (dream toxin 2.5%, TNT/HMX 10.5%, esterification 1.2%, starch 0.75%): all 5 use built-in `balance` against total liquid volume.
 [*][b]HMX chain (VCE 1.12.0)[/b]: acetic = toluene x1/2 (<= -10 C), nitric = urotropine x3, catalyst acid = 10.5% total.
 [*][b]Brine top-up[/b]: bind water and click salt container to pour 0.3x salt (10:3), with hover preview and auto-unbind on empty source.
 [*][b]Mod settings toggle[/b]: click the gear icon in the Mods menu to switch between Balancing (default) and Instant Reactions (restart required).
 [*][b]Nuclear barrel guard[/b]: opened barrels cannot be drained by normal pipettes or bound as super-pipette sources; pouring in works.
 [*]Requires (subscribe manually): [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829409725]Pen's Pipette[/url] and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832077837]Vanilla Chemistry Expansion[/url].
-[*]Game 1.0.1.5 (1.0.1) / 1.0.0 / 0.46D; Pipette 1.2.5 (1.2.3/1.2.1 compatible); Vanilla Chem Ext 1.12.0 (2026-12-13). Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
+[*]Game 1.0.1.5 (1.0.1) / 1.0.0 / 0.46D; Pipette 1.2.6 (1.2.5/1.2.3/1.2.1 compatible); Vanilla Chem Ext 1.12.0 (2026-12-23). Source & docs: [url=https://github.com/xiaolanyuyi/pipette-vce-compat]GitHub[/url].
 [/list]

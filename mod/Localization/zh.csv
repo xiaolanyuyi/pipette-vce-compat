@@ -5,7 +5,7 @@ vce_mode_nitric_acid,硝酸·硝化配平
 vce_mode_acetic_acid,乙酸·酯化配平
 vce_mode_dream_extract,梦帽萃取液·1:1 配平
 vce_mode_water_glass,水玻璃·固化/硅胶配平
-vce_mode_ethyl_acetate,乙酸乙酯·钚萃取配平
+vce_mode_ethyl_acetate,乙酸乙酯·钚萃取/勾兑酒配平
 vce_stage_balance_quicklime,补生石灰到与化学污染物 1:1（苛化）
 vce_stage_balance_silica,补硅胶到化学污染物的 1/4（脱氟）
 vce_stage_balance_nitric,补硝酸到甲苯的 3 倍（硝化）
@@ -15,6 +15,7 @@ vce_stage_balance_urotropine,补乙酸到甲苯的 1/2（乌洛托品前体；�
 vce_stage_balance_extract,补梦帽萃取液到与梦魇帽萃取液 1:1
 vce_stage_balance_vitrify,补水玻璃到放射性液体总量的 1 倍（玻璃固化）
 vce_stage_balance_extractant,补乙酸乙酯到裂变产物的 2 倍
+vce_stage_balance_blended_wine,补乙酸乙酯到液总量的 1.5‰（勾兑酒理想酯香 1–2‰）
 vce_stage_balance_dream_toxin,补原版酸到液总量的 2.5%（梦毒要求 0.5–5%）
 vce_stage_balance_crackine,补原版酸到生物碱的 10%（快克因成盐）
 vce_stage_balance_water_glass,补原版酸到水玻璃的 1 倍（析出硅胶）

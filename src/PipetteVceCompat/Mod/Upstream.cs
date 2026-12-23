@@ -362,7 +362,7 @@ namespace PipetteVceCompat
                 {
                     if (_barrelType == null)
                     {
-                        _barrelType = ModReflect.FindType("Barrel");
+                        _barrelType = ModReflect.FindType("VanillaChemExt.Barrel") ?? ModReflect.FindType("Barrel");
                     }
                     if (_barrelType != null)
                     {

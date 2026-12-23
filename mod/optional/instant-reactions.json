@@ -286,6 +286,23 @@
           "requiresAny": [
             "nc_pu_dissolved"
           ]
+        },
+        {
+          "id": "vce_balance_blended_wine",
+          "labelKey": "vce_stage_balance_blended_wine",
+          "kind": "balance",
+          "conversion": false,
+          "balanceLiquid": "ia_ethyl_acetate",
+          "balanceRatio": 0.0015,
+          "requiresAny": [
+            "alcohol",
+            "water"
+          ],
+          "forbidOver": {
+            "nc_spent_fuel": 0,
+            "nc_pu_dissolved": 0,
+            "nc_fission_products": 0
+          }
         }
       ]
     }

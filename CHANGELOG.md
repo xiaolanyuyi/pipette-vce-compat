@@ -1,5 +1,17 @@
 # 更新记录
 
+## 2.5.1 — 2026-12-23（适配 Pen的移液枪 1.2.6 / VCE 最新构建 + 新增勾兑酒乙酸乙酯配平）
+
+- **兼容：VCE 2026-12-23 构建将类型迁入 `VanillaChemExt` 命名空间**：
+  - `Upstream.cs` 中的 `Barrel` 桥接改为优先查找 `VanillaChemExt.Barrel`，找不到再回退 `Barrel`，兼容新旧版本 VCE。
+- **适配：Pen的移液枪 1.2.6（2026-12-14 构建）**：
+  - 核对全部 8 个 Harmony 钩子与反射成员、`Rules/hydra.json`（仍为 24 个内置模式），无需改动钩子逻辑。
+- **新增：勾兑酒乙酸乙酯 1.5‰ 配平规则（响应玩家反馈）**：
+  - 此前 `ia_ethyl_acetate` 模式仅有核废料萃取阶段 `vce_balance_extractant`，绑定乙酸乙酯对带酒精的水使用会提示没有配方。
+  - 在 `PipetteReactions.json` 与 `optional/instant-reactions.json` 的 `ia_ethyl_acetate` 模式新增 `vce_balance_blended_wine`（`kind: "balance"`，`balanceLiquid: "ia_ethyl_acetate"`，`balanceRatio: 0.0015`，落在 VCE `BlendedWine` 理想酯香区间 1–2‰ 中点）。
+  - 限定 `requiresAny: ["alcohol", "water"]`（经 `StageTargetsMatchPrefix` 按 AND 匹配，仅触发于同时含酒精与水的容器），并加核废料三项 `forbidOver: 0` 保护；未改动 `alcohol` 模式以免干扰其他含水/酒精配方。
+  - 规则总数 23 → 24；更新中英本地化键 `vce_mode_ethyl_acetate`，新增 `vce_stage_balance_blended_wine`。
+
 ## 2.5.0 — 2026-12-13（适配 Pen的移液枪 1.2.5 + 补全水玻璃 → 硅胶双向规则）
 
 - **适配：Pen的移液枪 1.2.5（重构阶段匹配入口与 `SelectStage`）**：
